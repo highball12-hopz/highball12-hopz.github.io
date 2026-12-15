@@ -503,7 +503,7 @@
     /* ===== ドラクエ風バトル演出 ===== */
     .battle-field{position:relative;height:150px;width:100%;overflow:hidden}
     .battle-field::after{content:"";position:absolute;left:4%;right:4%;bottom:14px;height:4px;background:repeating-linear-gradient(90deg,#555 0 10px,transparent 10px 18px)}
-    .hero-sprite{position:absolute;left:8%;bottom:18px;width:72px;height:88px;z-index:3;transition:transform .18s steps(3)}
+    .hero-sprite{position:absolute;left:8%;bottom:18px;width:72px;height:88px;z-index:3;}
     .hero-sprite svg{width:100%;height:100%;image-rendering:pixelated}
     .monster-wrap{position:absolute;right:9%;bottom:20px;width:92px;height:92px;z-index:2}
     .monster-wrap .monster-sprite{width:92px;height:92px;margin:0}
@@ -513,14 +513,14 @@
     .damage-pop{position:absolute;z-index:6;font-size:30px;font-weight:bold;color:#fff;text-shadow:3px 3px 0 #c00,-1px -1px 0 #000;opacity:0;pointer-events:none}
     .damage-pop.monster-dmg{right:12%;bottom:104px}
     .damage-pop.hero-dmg{left:10%;bottom:104px;color:#ffdf6b}
-    @keyframes heroLunge{0%{transform:translateX(0)}35%{transform:translateX(58px) rotate(4deg)}60%{transform:translateX(64px)}100%{transform:translateX(0)}}
+    @keyframes heroLunge{0%{transform:translateX(0)}30%{transform:translateX(86px) rotate(5deg)}55%{transform:translateX(96px)}100%{transform:translateX(0)}}
     @keyframes monsterLunge{0%{transform:translateX(0)}35%{transform:translateX(-58px)}60%{transform:translateX(-64px)}100%{transform:translateX(0)}}
     @keyframes hitFlash{0%,100%{filter:none}25%{filter:invert(1) brightness(2)}50%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
     @keyframes monsterFall{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(26px) scaleY(.55)}}
     @keyframes slashShow{0%{opacity:0;transform:scale(.6) rotate(-14deg)}30%{opacity:1;transform:scale(1.12) rotate(4deg)}100%{opacity:0;transform:scale(1.25) rotate(10deg)}}
     @keyframes dmgRise{0%{opacity:0;transform:translateY(12px) scale(.7)}25%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
     @keyframes heroHurt{0%,100%{filter:none;transform:translateX(0)}25%{filter:invert(1) sepia(1) saturate(6) hue-rotate(-45deg);transform:translateX(-9px)}55%{transform:translateX(7px)}80%{transform:translateX(-4px)}}
-    .anim-hero-attack{animation:heroLunge .62s steps(6) both}
+    .anim-hero-attack{animation:heroLunge .85s ease-in-out both}
     .anim-monster-attack{animation:monsterLunge .62s steps(6) both}
     .anim-hit{animation:hitFlash .45s steps(5) both}
     .anim-fall{animation:monsterFall .55s steps(5) both}
