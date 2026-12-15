@@ -499,6 +499,35 @@
       .member-candidate img,.member-selected img{width:56px;height:56px;object-fit:cover;border:2px solid #ffd700}
       .member-selected{display:flex;align-items:center;gap:12px;margin-top:10px;border:2px solid #ffd700;padding:10px;background:#221a00}
       .member-selected .ok-row{display:flex;gap:8px;margin-top:8px}
+
+    /* ===== ドラクエ風バトル演出 ===== */
+    .battle-field{position:relative;height:150px;width:100%;overflow:hidden}
+    .battle-field::after{content:"";position:absolute;left:4%;right:4%;bottom:14px;height:4px;background:repeating-linear-gradient(90deg,#555 0 10px,transparent 10px 18px)}
+    .hero-sprite{position:absolute;left:8%;bottom:18px;width:72px;height:88px;z-index:3;transition:transform .18s steps(3)}
+    .hero-sprite svg{width:100%;height:100%;image-rendering:pixelated}
+    .monster-wrap{position:absolute;right:9%;bottom:20px;width:92px;height:92px;z-index:2}
+    .monster-wrap .monster-sprite{width:92px;height:92px;margin:0}
+    .slash-fx{position:absolute;right:7%;bottom:34px;width:110px;height:110px;z-index:5;pointer-events:none;opacity:0}
+    .slash-fx::before,.slash-fx::after{content:"";position:absolute;left:50%;top:0;width:10px;height:120px;background:#fff;box-shadow:0 0 14px #fff,0 0 30px #9df;transform:rotate(38deg);border-radius:6px}
+    .slash-fx::after{transform:rotate(-32deg);height:105px;top:8px}
+    .damage-pop{position:absolute;z-index:6;font-size:30px;font-weight:bold;color:#fff;text-shadow:3px 3px 0 #c00,-1px -1px 0 #000;opacity:0;pointer-events:none}
+    .damage-pop.monster-dmg{right:12%;bottom:104px}
+    .damage-pop.hero-dmg{left:10%;bottom:104px;color:#ffdf6b}
+    @keyframes heroLunge{0%{transform:translateX(0)}35%{transform:translateX(58px) rotate(4deg)}60%{transform:translateX(64px)}100%{transform:translateX(0)}}
+    @keyframes monsterLunge{0%{transform:translateX(0)}35%{transform:translateX(-58px)}60%{transform:translateX(-64px)}100%{transform:translateX(0)}}
+    @keyframes hitFlash{0%,100%{filter:none}25%{filter:invert(1) brightness(2)}50%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+    @keyframes monsterFall{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(26px) scaleY(.55)}}
+    @keyframes slashShow{0%{opacity:0;transform:scale(.6) rotate(-14deg)}30%{opacity:1;transform:scale(1.12) rotate(4deg)}100%{opacity:0;transform:scale(1.25) rotate(10deg)}}
+    @keyframes dmgRise{0%{opacity:0;transform:translateY(12px) scale(.7)}25%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+    @keyframes heroHurt{0%,100%{filter:none;transform:translateX(0)}25%{filter:invert(1) sepia(1) saturate(6) hue-rotate(-45deg);transform:translateX(-9px)}55%{transform:translateX(7px)}80%{transform:translateX(-4px)}}
+    .anim-hero-attack{animation:heroLunge .62s steps(6) both}
+    .anim-monster-attack{animation:monsterLunge .62s steps(6) both}
+    .anim-hit{animation:hitFlash .45s steps(5) both}
+    .anim-fall{animation:monsterFall .55s steps(5) both}
+    .anim-slash{animation:slashShow .45s ease-out both}
+    .anim-dmg{animation:dmgRise .85s ease-out both}
+    .anim-hero-hurt{animation:heroHurt .55s steps(6) both}
+    .battle-flash-red{box-shadow:inset 0 0 0 999px rgba(255,0,0,.28)}
 </style>
 </head>
 <body>
@@ -573,7 +602,13 @@
         </div>
 
         <div class="monster-stage">
-          <div id="monster-sprite-box" class="monster-sprite"></div>
+          <div class="battle-field" id="battle-field">
+            <div class="hero-sprite" id="hero-sprite"><svg viewBox="0 0 16 20" shape-rendering="crispEdges"><rect x="6" y="0" width="4" height="1" fill="#3b2a1a"/><rect x="5" y="1" width="6" height="2" fill="#3b2a1a"/><rect x="5" y="3" width="6" height="3" fill="#ffcf9e"/><rect x="6" y="4" width="1" height="1" fill="#111"/><rect x="9" y="4" width="1" height="1" fill="#111"/><rect x="4" y="6" width="8" height="1" fill="#c00"/><rect x="4" y="7" width="8" height="4" fill="#2456c8"/><rect x="7" y="7" width="2" height="4" fill="#d9d9d9"/><rect x="2" y="7" width="2" height="4" fill="#2456c8"/><rect x="12" y="6" width="2" height="3" fill="#ffcf9e"/><rect x="13" y="0" width="1" height="6" fill="#e8f4ff"/><rect x="12" y="5" width="3" height="1" fill="#c9a227"/><rect x="5" y="11" width="6" height="1" fill="#5a3a1a"/><rect x="4" y="12" width="3" height="5" fill="#333"/><rect x="9" y="12" width="3" height="5" fill="#333"/><rect x="3" y="17" width="4" height="2" fill="#6b4423"/><rect x="9" y="17" width="4" height="2" fill="#6b4423"/></svg></div>
+            <div class="monster-wrap" id="monster-wrap"><div id="monster-sprite-box" class="monster-sprite"></div></div>
+            <div class="slash-fx" id="slash-fx"></div>
+            <div class="damage-pop monster-dmg" id="monster-dmg"></div>
+            <div class="damage-pop hero-dmg" id="hero-dmg"></div>
+          </div>
           <div id="monster-name" class="monster-name">両替の番人</div>
         </div>
 
@@ -683,7 +718,7 @@
       // 定数・設定
       // ==========================================
       const GAS_URL = "https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec";
-      const STORAGE_KEY = "hopz_dungeon_v15_reset_1797342765";
+      const STORAGE_KEY = "hopz_dungeon_v16_battle_1797372539";
       const TOTAL_SECONDS = 1800; // 30分
       const MAX_ALLOWED_LEAVES = 3;
       const MAX_LIFE = 5; // ライフ5、5回間違えたらゲームオーバー
@@ -1189,11 +1224,51 @@
       // ==========================================
       // 問題表示・回答判定・スキップ処理
       // ==========================================
+
+      // ===== ドラクエ風バトル演出 =====
+      const elHero = document.getElementById("hero-sprite");
+      const elMonsterWrap = document.getElementById("monster-wrap");
+      const elSlash = document.getElementById("slash-fx");
+      const elMonsterDmg = document.getElementById("monster-dmg");
+      const elHeroDmg = document.getElementById("hero-dmg");
+      const elBattleField = document.getElementById("battle-field");
+      function restartAnim(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+      function playSeSlash(){
+        if(!audioCtx) return;
+        try{
+          const dur=0.16, buf=audioCtx.createBuffer(1,audioCtx.sampleRate*dur,audioCtx.sampleRate), ch=buf.getChannelData(0);
+          for(let i=0;i<ch.length;i++) ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+          const src=audioCtx.createBufferSource(); src.buffer=buf;
+          const f=audioCtx.createBiquadFilter(); f.type="bandpass"; f.frequency.setValueAtTime(3200,audioCtx.currentTime); f.frequency.exponentialRampToValueAtTime(700,audioCtx.currentTime+dur);
+          const g=audioCtx.createGain(); g.gain.value=0.22;
+          src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start();
+        }catch(e){}
+      }
+      function animateHeroAttack(done){
+        restartAnim(elHero,"anim-hero-attack");
+        setTimeout(()=>{ playSeSlash(); restartAnim(elSlash,"anim-slash"); restartAnim(elMonsterWrap,"anim-hit");
+          elMonsterDmg.textContent = (96+Math.floor(Math.random()*40))+" ダメージ！"; restartAnim(elMonsterDmg,"anim-dmg"); },240);
+        setTimeout(()=>{ elMonsterWrap.classList.remove("anim-hit"); restartAnim(elMonsterWrap,"anim-fall"); },560);
+        setTimeout(()=>{ if(done) done(); },1050);
+      }
+      function animateMonsterAttack(done){
+        restartAnim(elMonsterWrap,"anim-monster-attack");
+        setTimeout(()=>{ playSeSlash(); restartAnim(elHero,"anim-hero-hurt");
+          elBattleField.classList.add("battle-flash-red");
+          elHeroDmg.textContent = "いたい！"; restartAnim(elHeroDmg,"anim-dmg"); },260);
+        setTimeout(()=>{ elBattleField.classList.remove("battle-flash-red"); if(done) done(); },820);
+      }
+      function resetBattleStage(){
+        [elHero,elMonsterWrap,elSlash,elMonsterDmg,elHeroDmg].forEach(el=>{ el.className=el.className.replace(/anim-[a-z-]+/g,"").trim(); });
+        elBattleField.classList.remove("battle-flash-red");
+      }
+
       function renderQuestion() {
         const q = QUESTIONS[state.currentIndex];
         elFloorLabel.textContent = `第${q.floor}階層 / 全10階層`;
         elScoreMiniLabel.textContent = `せいかい: ${state.score}もん`;
         elWrongLabel.textContent = `ミス: ${state.wrongCount}`;
+        resetBattleStage();
         elSpriteBox.innerHTML = getMonsterSVG(q.spriteType, q.spriteColor);
         elMonsterName.textContent = q.monster;
         elQuestionText.textContent = q.question;
@@ -1232,7 +1307,7 @@
         state.currentIndex = nextIdx;
         saveState();
 
-        showTypewriterMessage(displayMessage, () => {
+        const showMsg = () => showTypewriterMessage(displayMessage, () => {
           setTimeout(() => {
             if (state.phase !== "playing") return;
             if (nextIdx >= QUESTIONS.length) {
@@ -1242,6 +1317,7 @@
             }
           }, 850);
         });
+        if (isCorrect) { animateHeroAttack(showMsg); } else { showMsg(); }
       }
 
       function checkAnswer() {
@@ -1261,7 +1337,7 @@
         const validList = q.answers.map((ans) => normalizeInput(ans));
 
         if (validList.includes(normalized)) {
-          advanceToNextQuestion(true, `かいしんの いちげき！\n${q.monster}を たおした！`);
+          advanceToNextQuestion(true, `ゆうしゃの こうげき！\nかいしんの いちげき！ ${q.monster}を たおした！`);
         } else {
           state.wrongCount += 1;
           saveState();
@@ -1269,13 +1345,19 @@
           updateHeartsUI();
           playSeWrong();
           triggerShake();
-          if (state.wrongCount >= MAX_LIFE) {
-            showTypewriterMessage(`ミス！ ライフが なくなった！\nゲームオーバー…`);
-            setTimeout(() => finishGame("dead"), 900);
-          } else {
-            showTypewriterMessage(`ミス！ こうげきは はずれた！\n「${rawVal.trim()}」では ないようだ…\nのこりライフ ${MAX_LIFE - state.wrongCount}`);
-            inputAnswer.select();
-          }
+          isTransitioningQuestion = true;
+          inputAnswer.disabled = true; btnSubmitAnswer.disabled = true;
+          animateMonsterAttack(() => {
+            if (state.wrongCount >= MAX_LIFE) {
+              showTypewriterMessage(`${q.monster}の こうげき！\nライフが なくなった！ ゲームオーバー…`);
+              setTimeout(() => finishGame("dead"), 900);
+            } else {
+              isTransitioningQuestion = false;
+              inputAnswer.disabled = false; btnSubmitAnswer.disabled = false;
+              showTypewriterMessage(`${q.monster}の こうげき！\n「${rawVal.trim()}」では ないようだ…\nのこりライフ ${MAX_LIFE - state.wrongCount}`);
+              inputAnswer.focus(); inputAnswer.select();
+            }
+          });
         }
       }
 
