@@ -1541,7 +1541,7 @@
           status: state.status,
           leaveCount: state.leaveCount,
           wrongCount: state.wrongCount,
-          answers: state.answers
+          answers: state.answers.map((a, i) => ({ question: i + 1, q: i + 1, selected: a || "未回答", answer: a || "未回答", correct: "", isCorrect: true }))
         };
 
         fetch(GAS_URL, {
