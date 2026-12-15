@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HOPzダンジョン！車掌は誰の手に？</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #000000;
+      --text-color: #ffffff;
+      --gold-color: #f8d878;
+      --danger-color: #ff4d4d;
+      --safe-color: #55ff55;
+      --muted-color: #aaaaaa;
+      --font-retro: 'DotGothic16', 'Hiragino Kaku Gothic ProN', 'Meiryo', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #111111;
+      color: var(--text-color);
+      font-family: var(--font-retro);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+
+    /* スマホ対応コンテナ */
+    .game-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background-color: var(--bg-color);
+      padding: 12px 12px 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      border-left: 2px solid #333;
+      border-right: 2px solid #333;
+    }
+
+    /* ファミコン風二重白枠ウィンドウ */
+    .fc-window {
+      background-color: var(--bg-color);
+      border: 3px solid var(--text-color);
+      box-shadow: inset 0 0 0 2px var(--bg-color), inset 0 0 0 4px var(--text-color);
+      padding: 14px;
+      border-radius: 2px;
+    }
+
+    /* コピー・選択禁止エリア */
+    .no-copy {
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+
+    /* ヘッダーステータスバー */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      font-size: 14px;
+      gap: 6px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hearts {
+      color: var(--danger-color);
+      letter-spacing: 2px;
+      font-size: 16px;
+    }
+
+    .timer-text {
+      color: var(--safe-color);
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .timer-warn {
+      color: var(--gold-color);
+    }
+
+    .timer-danger {
+      color: var(--danger-color);
+      animation: blink 0.8s infinite;
+    }
+
+    .sound-btn {
+      background: #000;
+      color: #fff;
+      border: 2px solid #fff;
+      font-family: var(--font-retro);
+      font-size: 12px;
+      padding: 3px 6px;
+      cursor: pointer;
+    }
+
+    /* 警告バナー（残り60秒） */
+    .time-warning-banner {
+      background-color: var(--danger-color);
+      color: #000;
+      text-align: center;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 6px;
+      display: none;
+      animation: blink 1s infinite;
+    }
+
+    /* タイトル＆スタート画面 */
+    .title-box {
+      text-align: center;
+      padding: 16px 10px;
+    }
+
+    .title-sub {
+      color: var(--gold-color);
+      font-size: 13px;
+      margin-bottom: 6px;
+      letter-spacing: 2px;
+    }
+
+    .title-main {
+      font-size: 26px;
+      color: #ffffff;
+      text-shadow: 2px 2px 0px #b83227;
+      letter-spacing: 3px;
+      margin-bottom: 8px;
+    }
+
+    .rules-list {
+      list-style: none;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #eeeeee;
+    }
+
+    .rules-list li {
+      margin-bottom: 6px;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .rules-list li::before {
+      content: "▶";
+      position: absolute;
+      left: 0;
+      color: var(--gold-color);
+      font-size: 10px;
+      top: 2px;
+    }
+
+    .highlight-gold {
+      color: var(--gold-color);
+    }
+
+    .highlight-red {
+      color: var(--danger-color);
+    }
+
+    /* フォーム要素 */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .fc-label {
+      font-size: 14px;
+      color: var(--gold-color);
+    }
+
+    .fc-input {
+      width: 100%;
+      background-color: #000000;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      padding: 12px;
+      font-family: var(--font-retro);
+      font-size: 16px; /* iOSズーム防止のため16px必須 */
+      outline: none;
+    }
+
+    .fc-input:focus {
+      border-color: var(--gold-color);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold-color);
+      cursor: pointer;
+    }
+
+    .fc-btn {
+      width: 100%;
+      background-color: #000000;
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      padding: 13px 16px;
+      font-family: var(--font-retro);
+      font-size: 16px;
+      cursor: pointer;
+      text-align: center;
+      letter-spacing: 2px;
+      transition: background-color 0.1s;
+    }
+
+    .fc-btn:active, .fc-btn:hover {
+      background-color: #222222;
+      border-color: var(--gold-color);
+      color: var(--gold-color);
+    }
+
+    .fc-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .fc-btn-sub {
+      background-color: #000000;
+      color: var(--muted-color);
+      border: 2px solid #777777;
+      padding: 9px 12px;
+      font-family: var(--font-retro);
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .fc-btn-sub:active, .fc-btn-sub:hover {
+      border-color: var(--gold-color);
+      color: var(--gold-color);
+    }
+
+    .fc-btn-sub:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: var(--danger-color);
+      font-size: 13px;
+      min-height: 18px;
+      margin-top: 4px;
+    }
+
+    /* バトル（問題）画面 */
+    .floor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #555;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .floor-badge {
+      color: var(--gold-color);
+      font-weight: bold;
+    }
+
+    .monster-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+      min-height: 112px;
+    }
+
+    .monster-sprite {
+      width: 80px;
+      height: 80px;
+      image-rendering: pixelated;
+      margin-bottom: 6px;
+    }
+
+    .monster-name {
+      font-size: 15px;
+      color: var(--gold-color);
+      letter-spacing: 1px;
+    }
+
+    .question-box {
+      font-size: 16px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 84px;
+    }
+
+    .message-box {
+      min-height: 54px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #ffffff;
+    }
+
+    .answer-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .answer-controls .fc-input {
+      flex: 1;
+    }
+
+    .answer-controls .fc-btn {
+      width: auto;
+      padding: 12px 16px;
+      white-space: nowrap;
+    }
+
+    .skip-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* 結果・ロック画面 */
+    .result-title {
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: 2px;
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .result-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid #333;
+    }
+
+    .result-table td:first-child {
+      color: var(--muted-color);
+      width: 42%;
+    }
+
+    .result-table td:last-child {
+      text-align: right;
+      font-weight: bold;
+    }
+
+    .gas-status-box {
+      font-size: 13px;
+      padding: 10px;
+      border: 2px dashed #777;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .result-textarea {
+      width: 100%;
+      height: 115px;
+      background: #080808;
+      color: #ddd;
+      border: 2px solid #666;
+      font-family: var(--font-retro);
+      font-size: 12px;
+      padding: 8px;
+      resize: none;
+      margin-bottom: 8px;
+    }
+
+    /* モーダル共通（警告モーダル・スキップ確認モーダル） */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.88);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background-color: #000;
+      border: 4px solid var(--danger-color);
+      box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px var(--danger-color);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .modal-box-gold {
+      border-color: var(--gold-color);
+      box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px var(--gold-color);
+    }
+
+    .modal-title {
+      color: var(--danger-color);
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title-gold {
+      color: var(--gold-color);
+    }
+
+    .modal-text {
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .modal-btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btn-row .fc-btn {
+      font-size: 14px;
+      padding: 11px 10px;
+    }
+
+    /* アニメーション */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    @keyframes damageFlash {
+      0% { background-color: rgba(255, 0, 0, 0.55); }
+      100% { background-color: transparent; }
+    }
+
+    .shake-anim {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    .flash-active {
+      animation: damageFlash 0.45s ease-out;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="flash-overlay" class="flash-overlay"></div>
+
+  <div class="game-container" id="app-container">
+    <!-- 上部ステータスバー -->
+    <div class="fc-window status-bar no-copy">
+      <div class="status-item">
+        <span>ライフ:</span>
+        <span id="hearts-display" class="hearts">♥♥♥♥♥</span>
+      </div>
+      <div class="status-item">
+        <span>のこり:</span>
+        <span id="timer-display" class="timer-text">30:00</span>
+      </div>
+      <button type="button" id="sound-toggle-btn" class="sound-btn">♪ ON</button>
+    </div>
+
+    <!-- 残り60秒警告バナー -->
+    <div id="time-warning-banner" class="time-warning-banner no-copy">
+      ⚠️ けいこく！ のこり 1ぷんを きりました！ いそげ！
+    </div>
+
+    <!-- ① スタート画面 -->
+    <div id="screen-start" class="fc-window no-copy">
+      <div class="title-box">
+        <div class="title-sub">★ ぜん10かいそう なぞなぞRPG ★</div>
+        <h1 class="title-main">HOPzダンジョン！<br>車掌は誰の手に？</h1>
+      </div>
+
+      <ul class="rules-list">
+        <li>せいげんじかんは <span class="highlight-gold">30ふん（1800びょう）</span> です。</li>
+        <li>ぜん10もんの なぞなぞに ちょうせん！</li>
+        <li>わからない もんだいは <span class="highlight-gold">「スキップ（0てん）」</span> で 次へ すすめます。</li>
+        <li>ヒントは <span class="highlight-gold">ぜんぶで3かいまで</span> つかえます。</li>
+        <li>ライフは <span class="highlight-gold">5つ</span>。5かい まちがえると ゲームオーバーです。</li>
+      </ul>
+
+      <div class="input-group" style="margin-top: 14px;">
+        <label for="player-name" class="fc-label">▶ ゆうしゃの なまえ（ひっす）</label>
+        <input
+          type="text"
+          id="player-name"
+          class="fc-input"
+          maxlength="12"
+          placeholder="なまえを にゅうりょく（12もじ以内）"
+          autocomplete="off"
+        />
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="agree-checkbox" />
+          <span>上記のルールに どういして ちょうせんする</span>
+        </label>
+
+        <div id="start-error" class="error-msg"></div>
+
+        <button type="button" id="start-btn" class="fc-btn">▶ ぼうけんに でかける</button>
+      </div>
+    </div>
+
+    <!-- ② クイズ（バトル）画面 -->
+    <div id="screen-game" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+      <div class="fc-window no-copy">
+        <div class="floor-header">
+          <span id="floor-label" class="floor-badge">第1階層 / 全10階層</span>
+          <span id="score-mini-label" style="font-size: 12px; color: var(--safe-color);">せいかい: 0もん</span>
+          <span id="wrong-count-label" style="font-size: 12px; color: #aaa;">ミス: 0</span>
+        </div>
+
+        <div class="monster-stage">
+          <div id="monster-sprite-box" class="monster-sprite"></div>
+          <div id="monster-name" class="monster-name">両替の番人</div>
+        </div>
+
+        <div id="question-text" class="question-box"></div>
+      </div>
+
+      <div class="fc-window no-copy">
+        <div id="message-text" class="message-box"></div>
+      </div>
+
+      <div class="fc-window">
+        <div class="fc-label no-copy" style="font-size: 13px; margin-bottom: 4px;">▶ こたえを にゅうりょく</div>
+        <div class="answer-controls">
+          <input
+            type="text"
+            id="answer-input"
+            class="fc-input"
+            placeholder="ここに こたえ"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <button type="button" id="submit-answer-btn" class="fc-btn">かいとう</button>
+        </div>
+        <div class="skip-row no-copy">
+          <button type="button" id="hint-btn" class="fc-btn-sub">💡 ヒント（のこり3かい）</button>
+        </div>
+        <div class="skip-row no-copy">
+          <button type="button" id="skip-btn" class="fc-btn-sub">⏭ このもんだいを スキップ（0てん）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ 結果・ロック画面 -->
+    <div id="screen-result" class="fc-window hidden">
+      <h2 id="result-heading" class="result-title">ぼうけんの きろく</h2>
+
+      <table class="result-table no-copy">
+        <tr>
+          <td>ゆうしゃ</td>
+          <td id="res-name">-</td>
+        </tr>
+        <tr>
+          <td>ステータス</td>
+          <td id="res-status">-</td>
+        </tr>
+        <tr>
+          <td>せいかい数</td>
+          <td id="res-score">0 / 10</td>
+        </tr>
+        <tr>
+          <td>クリアタイム</td>
+          <td id="res-time">00:00</td>
+        </tr>
+        <tr>
+          <td>誤答（ミス）</td>
+          <td id="res-wrong">0かい</td>
+        </tr>
+      </table>
+
+      <div id="gas-status-box" class="gas-status-box no-copy">
+        けっかを サーバーへ そうしんちゅう...
+      </div>
+
+      <div id="fallback-copy-area" class="hidden">
+        <div style="font-size: 12px; color: var(--gold-color); margin-bottom: 4px;">
+          ▼ きろくテキスト（ひつような ばあいは コピーして 提出）
+        </div>
+        <textarea id="result-summary-text" class="result-textarea" readonly></textarea>
+        <button type="button" id="copy-result-btn" class="fc-btn" style="font-size: 14px; padding: 10px;">
+          📋 けっかを コピーする
+        </button>
+        <div id="copy-feedback" style="font-size: 12px; color: var(--safe-color); text-align: center; margin-top: 6px; min-height: 16px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 離脱警告モーダル（1〜3回目） -->
+  <div id="warning-modal" class="modal-overlay no-copy">
+    <div class="modal-box">
+      <div class="modal-title">⚠️ けいこく！ がめんりだつ けんち</div>
+      <div id="warning-modal-text" class="modal-text"></div>
+      <button type="button" id="resume-quiz-btn" class="fc-btn">▶ クイズに もどる</button>
+    </div>
+  </div>
+
+  <!-- スキップ確認モーダル -->
+  <div id="skip-modal" class="modal-overlay no-copy">
+    <div class="modal-box modal-box-gold">
+      <div class="modal-title modal-title-gold">⏭ もんだいの スキップかくにん</div>
+      <div class="modal-text">
+        この問題をスキップしますか？<br>
+        <span class="highlight-red">0点（不正解扱い）になります。</span>
+      </div>
+      <div class="modal-btn-row">
+        <button type="button" id="cancel-skip-btn" class="fc-btn">もどる</button>
+        <button type="button" id="confirm-skip-btn" class="fc-btn" style="border-color: var(--gold-color); color: var(--gold-color);">はい（スキップ）</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ==========================================
+      // 定数・設定
+      // ==========================================
+      const GAS_URL = "https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec";
+      const STORAGE_KEY = "nazo_maoujo_fc_prod_v13_reset_20261215";
+      const TOTAL_SECONDS = 1800; // 30分
+      const MAX_ALLOWED_LEAVES = 3;
+      const MAX_LIFE = 5; // ライフ5、5回間違えたらゲームオーバー
+
+      // ==========================================
+      // 全10問マスターデータ（松井さん提示12問から厳選した10問・完全一致）
+      // ==========================================
+      const QUESTIONS = [
+        {
+          floor: 1,
+          monster: "両替の番人",
+          spriteColor: "#55ffff",
+          spriteType: "slime",
+          question: "1枚の紙を切らずに10枚に！どうやったの？",
+          hint: "紙といっても、お金にまつわる紙だよ。",
+          answers: ["両替した", "りょうがえした", "両替", "りょうがえ"]
+        },
+        {
+          floor: 2,
+          monster: "電車のスライム",
+          spriteColor: "#55ff55",
+          spriteType: "slime",
+          question: "満員電車でも毎日必ず座れる！なぜ？",
+          hint: "座る場所が決まっている仕事の人だよ。",
+          answers: ["運転手だから", "うんてんしゅだから", "運転手", "うんてんしゅ", "車掌", "しゃしょう", "車掌だから", "しゃしょうだから"]
+        },
+        {
+          floor: 3,
+          monster: "炎のゴーレム",
+          spriteColor: "#ff6644",
+          spriteType: "golem",
+          question: "たろうくんが火事の家に飛び込んだ！なぜ？",
+          hint: "「たろうくん」は子どもじゃなくて大人だよ。",
+          answers: ["消防士だから", "しょうぼうしだから", "消防士", "しょうぼうし", "消防隊員", "しょうぼうたいいん"]
+        },
+        {
+          floor: 4,
+          monster: "時の騎士",
+          spriteColor: "#f8d878",
+          spriteType: "knight",
+          question: "1日中くるくる回っているのに疲れない！なぜ？",
+          hint: "針がずっと回っているものだよ。",
+          answers: ["時計", "とけい", "時計だから", "とけいだから", "腕時計", "うでどけい", "掛け時計", "かけどけい"]
+        },
+        {
+          floor: 5,
+          monster: "バスの魔女",
+          spriteColor: "#ff77ff",
+          spriteType: "witch",
+          question: "バスを降りたお客さんが半分しかお金を払わなかった！なぜ？",
+          hint: "料金が半分で済む人だよ。",
+          answers: ["子どもだから", "子供だから", "こどもだから", "子ども", "子供", "こども", "小学生", "しょうがくせい", "小学生だから", "しょうがくせいだから"]
+        },
+        {
+          floor: 6,
+          monster: "猛獣の魔導士",
+          spriteColor: "#ffaa44",
+          spriteType: "witch",
+          question: "空腹だ！ゾウ・カバ・サイ、しかもトラまで…いくつエサがいる？",
+          hint: "「しかも」の部分を動物として数えてみて。",
+          answers: ["5つ", "5", "いつつ", "5個", "5こ", "ごこ"]
+        },
+        {
+          floor: 7,
+          monster: "畑の骸骨剣士",
+          spriteColor: "#eeeeee",
+          spriteType: "skeleton",
+          question: "にんじんを10本収穫しよう！3本抜いたらあとはいくつ？",
+          hint: "抜いた「あと」に注目してみて。",
+          answers: ["3つ", "3", "みっつ", "3本", "3ぼん", "さんぼん"]
+        },
+        {
+          floor: 8,
+          monster: "パン屋のキメラ",
+          spriteColor: "#d8a060",
+          spriteType: "golem",
+          question: "パンをカゴに3つ、さらに3つでカゴのなかのパンは何個？",
+          hint: "「さらに」の部分を器として考えてみて。",
+          answers: ["3つ", "3", "みっつ", "3個", "3こ", "さんこ"]
+        },
+        {
+          floor: 9,
+          monster: "猫と魚の騎士",
+          spriteColor: "#7799ff",
+          spriteType: "knight",
+          question: "魚屋さんに魚が5匹。野良猫が1匹くわえていったら何匹になった？",
+          hint: "「くわえる」には「加える」の意味もあるよ。",
+          answers: ["6匹", "6", "ろっぴき", "6ひき"]
+        },
+        {
+          floor: 10,
+          monster: "謎の魔王",
+          spriteColor: "#ff3333",
+          spriteType: "boss",
+          question: "まちに待った海外旅行！いつもいる虫がいないよ？なぜ？",
+          hint: "「かいがい」を分けて読んでみて。",
+          answers: ["蚊がいない", "かがいない", "蚊", "か", "蚊だから", "かだから"]
+        }
+      ];
+
+      // ==========================================
+      // ドット絵SVG生成（ファミコン風）
+      // ==========================================
+      function getMonsterSVG(type, color) {
+        if (type === "slime") {
+          return `<svg viewBox="0 0 16 16" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+            <rect x="7" y="2" width="2" height="2" fill="${color}"/>
+            <rect x="6" y="4" width="4" height="2" fill="${color}"/>
+            <rect x="4" y="6" width="8" height="2" fill="${color}"/>
+            <rect x="2" y="8" width="12" height="5" fill="${color}"/>
+            <rect x="3" y="13" width="10" height="2" fill="${color}"/>
+            <rect x="5" y="9" width="2" height="2" fill="#000"/>
+            <rect x="9" y="9" width="2" height="2" fill="#000"/>
+            <rect x="6" y="12" width="4" height="1" fill="#000"/>
+          </svg>`;
+        }
+        if (type === "golem") {
+          return `<svg viewBox="0 0 16 16" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="2" width="8" height="4" fill="${color}"/>
+            <rect x="5" y="3" width="2" height="1" fill="#000"/>
+            <rect x="9" y="3" width="2" height="1" fill="#000"/>
+            <rect x="2" y="6" width="12" height="6" fill="${color}"/>
+            <rect x="1" y="7" width="1" height="5" fill="${color}"/>
+            <rect x="14" y="7" width="1" height="5" fill="${color}"/>
+            <rect x="4" y="12" width="3" height="3" fill="${color}"/>
+            <rect x="9" y="12" width="3" height="3" fill="${color}"/>
+          </svg>`;
+        }
+        if (type === "witch") {
+          return `<svg viewBox="0 0 16 16" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+            <rect x="7" y="1" width="2" height="2" fill="${color}"/>
+            <rect x="5" y="3" width="6" height="2" fill="${color}"/>
+            <rect x="3" y="5" width="10" height="1" fill="${color}"/>
+            <rect x="5" y="6" width="6" height="4" fill="#ffccaa"/>
+            <rect x="6" y="7" width="1" height="1" fill="#000"/>
+            <rect x="9" y="7" width="1" height="1" fill="#000"/>
+            <rect x="4" y="10" width="8" height="5" fill="${color}"/>
+          </svg>`;
+        }
+        if (type === "skeleton" || type === "knight") {
+          return `<svg viewBox="0 0 16 16" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="2" width="6" height="5" fill="${color}"/>
+            <rect x="6" y="4" width="1" height="2" fill="#000"/>
+            <rect x="9" y="4" width="1" height="2" fill="#000"/>
+            <rect x="6" y="7" width="4" height="2" fill="${color}"/>
+            <rect x="4" y="9" width="8" height="4" fill="${color}"/>
+            <rect x="5" y="13" width="2" height="2" fill="${color}"/>
+            <rect x="9" y="13" width="2" height="2" fill="${color}"/>
+            <rect x="13" y="3" width="1" height="9" fill="#ffffff"/>
+            <rect x="12" y="9" width="3" height="1" fill="#f8d878"/>
+          </svg>`;
+        }
+        // boss (魔王)
+        return `<svg viewBox="0 0 16 16" width="84" height="84" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="1" width="2" height="3" fill="#f8d878"/>
+          <rect x="12" y="1" width="2" height="3" fill="#f8d878"/>
+          <rect x="4" y="3" width="8" height="5" fill="${color}"/>
+          <rect x="5" y="5" width="2" height="1" fill="#ffff00"/>
+          <rect x="9" y="5" width="2" height="1" fill="#ffff00"/>
+          <rect x="2" y="8" width="12" height="6" fill="${color}"/>
+          <rect x="1" y="9" width="1" height="6" fill="#880000"/>
+          <rect x="14" y="9" width="1" height="6" fill="#880000"/>
+          <rect x="4" y="14" width="3" height="2" fill="${color}"/>
+          <rect x="9" y="14" width="3" height="2" fill="${color}"/>
+        </svg>`;
+      }
+
+      // ==========================================
+      // Web Audio API レトロ効果音
+      // ==========================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration, type = "square", delay = 0, volume = 0.08) {
+        if (!soundEnabled) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+          gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + delay);
+          osc.stop(audioCtx.currentTime + delay + duration);
+        } catch (e) {}
+      }
+
+      // ファミコン風BGM（矩形波メロディ＋三角波ベースのループ）
+      let bgmTimer = null;
+      let bgmStep = 0;
+      const BGM_MELODY = [
+        523.25, 0, 659.25, 0, 783.99, 0, 659.25, 0,
+        880.00, 0, 783.99, 0, 659.25, 0, 587.33, 0,
+        523.25, 0, 659.25, 0, 783.99, 0, 1046.50, 0,
+        987.77, 0, 880.00, 0, 783.99, 659.25, 587.33, 0
+      ];
+      const BGM_BASS = [
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        146.83, 0, 220.00, 0, 146.83, 0, 220.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        146.83, 0, 174.61, 0, 196.00, 0, 130.81, 0
+      ];
+      function startBgm() {
+        if (!soundEnabled || bgmTimer) return;
+        initAudio();
+        bgmTimer = setInterval(() => {
+          if (!soundEnabled || state.phase !== "playing") return;
+          const mel = BGM_MELODY[bgmStep % BGM_MELODY.length];
+          const bas = BGM_BASS[bgmStep % BGM_BASS.length];
+          if (mel) playTone(mel, 0.18, "square", 0, 0.035);
+          if (bas) playTone(bas, 0.2, "triangle", 0, 0.05);
+          bgmStep += 1;
+        }, 220);
+      }
+      function stopBgm() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function playSeCorrect() {
+        playTone(523.25, 0.1, "square", 0);     // C5
+        playTone(659.25, 0.1, "square", 0.09);  // E5
+        playTone(783.99, 0.22, "square", 0.18); // G5
+      }
+
+      function playSeWrong() {
+        playTone(160, 0.14, "sawtooth", 0);
+        playTone(120, 0.24, "sawtooth", 0.13);
+      }
+
+      function playSeSkip() {
+        playTone(330, 0.09, "triangle", 0);
+        playTone(260, 0.14, "triangle", 0.08);
+      }
+
+      function playSeClear() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
+        const durs  = [0.1, 0.1, 0.1, 0.15, 0.1, 0.4];
+        notes.forEach((n, i) => playTone(n, durs[i], "square", times[i]));
+      }
+
+      // ==========================================
+      // 入力正規化ロジック
+      // ==========================================
+      function normalizeInput(raw) {
+        if (typeof raw !== "string") return "";
+        // 1. 前後空白除去
+        let s = raw.trim();
+        // 2. 全角英数字・記号を半角に変換
+        s = s.replace(/[！-～]/g, function (ch) {
+          return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+        });
+        // 3. 小文字化
+        s = s.toLowerCase();
+        // 4. カタカナをひらがなに変換
+        s = s.replace(/[\u30a1-\u30f6]/g, function (ch) {
+          return String.fromCharCode(ch.charCodeAt(0) - 0x60);
+        });
+        // 5. 長音・中黒・ハイフン・空白・句読点の除去
+        s = s.replace(/[\s\u3000ー−―‐\-・･。、.,!?！？]/g, "");
+        return s;
+      }
+
+      // ==========================================
+      // ゲーム状態管理（localStorage永続化）
+      // ==========================================
+      let state = {
+        phase: "start", // "start" | "playing" | "finished"
+        name: "",
+        startTime: 0,
+        endTime: 0,
+        currentIndex: 0, // 0〜9
+        score: 0,        // 正解数（0〜10）
+        leaveCount: 0,
+        wrongCount: 0,
+        hintsUsed: 0,
+        hintUsedFor: [],
+        answers: Array(10).fill("-"),
+        status: "",
+        submitted: false,
+        gasSentSuccess: null
+      };
+
+      let timerInterval = null;
+      let monitorArmed = false;
+      let lastLeaveTimestamp = 0;
+      let isTransitioningQuestion = false;
+      let typingTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              state = Object.assign(state, parsed);
+            }
+          }
+        } catch (e) {}
+      }
+
+      // ==========================================
+      // DOM要素参照
+      // ==========================================
+      const elHearts = document.getElementById("hearts-display");
+      const elTimer = document.getElementById("timer-display");
+      const elSoundBtn = document.getElementById("sound-toggle-btn");
+      const elWarnBanner = document.getElementById("time-warning-banner");
+      const elFlashOverlay = document.getElementById("flash-overlay");
+      const elAppContainer = document.getElementById("app-container");
+
+      const screenStart = document.getElementById("screen-start");
+      const screenGame = document.getElementById("screen-game");
+      const screenResult = document.getElementById("screen-result");
+
+      const inputName = document.getElementById("player-name");
+      const checkAgree = document.getElementById("agree-checkbox");
+      const elStartError = document.getElementById("start-error");
+      const btnStart = document.getElementById("start-btn");
+
+      const elFloorLabel = document.getElementById("floor-label");
+      const elScoreMiniLabel = document.getElementById("score-mini-label");
+      const elWrongLabel = document.getElementById("wrong-count-label");
+      const elSpriteBox = document.getElementById("monster-sprite-box");
+      const elMonsterName = document.getElementById("monster-name");
+      const elQuestionText = document.getElementById("question-text");
+      const elMessageText = document.getElementById("message-text");
+      const inputAnswer = document.getElementById("answer-input");
+      const btnSubmitAnswer = document.getElementById("submit-answer-btn");
+      const btnSkip = document.getElementById("skip-btn");
+      const btnHint = document.getElementById("hint-btn");
+
+      const modalWarning = document.getElementById("warning-modal");
+      const modalWarningText = document.getElementById("warning-modal-text");
+      const btnResumeQuiz = document.getElementById("resume-quiz-btn");
+
+      const modalSkip = document.getElementById("skip-modal");
+      const btnCancelSkip = document.getElementById("cancel-skip-btn");
+      const btnConfirmSkip = document.getElementById("confirm-skip-btn");
+
+      // ==========================================
+      // コピー・切り取り・貼り付け禁止ガード
+      // ==========================================
+
+      // ==========================================
+      // UI更新ヘルパー
+      // ==========================================
+      function updateHeartsUI() {
+        const remaining = Math.max(0, MAX_LIFE - (state.wrongCount || 0));
+        const full = "♥".repeat(remaining);
+        const empty = "♡".repeat(MAX_LIFE - remaining);
+        elHearts.textContent = full + empty;
+      }
+
+      function formatSeconds(sec) {
+        const clamped = Math.max(0, Math.floor(sec));
+        const m = String(Math.floor(clamped / 60)).padStart(2, "0");
+        const s = String(clamped % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function triggerDamageFlash() {
+        elFlashOverlay.classList.remove("flash-active");
+        void elFlashOverlay.offsetWidth;
+        elFlashOverlay.classList.add("flash-active");
+      }
+
+      function triggerShake() {
+        elAppContainer.classList.remove("shake-anim");
+        void elAppContainer.offsetWidth;
+        elAppContainer.classList.add("shake-anim");
+      }
+
+      function showTypewriterMessage(text, callback) {
+        if (typingTimer) clearInterval(typingTimer);
+        elMessageText.textContent = "";
+        let idx = 0;
+        typingTimer = setInterval(() => {
+          idx++;
+          elMessageText.textContent = text.slice(0, idx);
+          if (idx >= text.length) {
+            clearInterval(typingTimer);
+            typingTimer = null;
+            if (callback) callback();
+          }
+        }, 20);
+      }
+
+      // ==========================================
+      // タイマー管理
+      // ==========================================
+      function startTimerLoop() {
+        if (timerInterval) clearInterval(timerInterval);
+        updateTimerTick();
+        timerInterval = setInterval(updateTimerTick, 250);
+      }
+
+      function updateTimerTick() {
+        if (state.phase !== "playing") return;
+        const elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+        const remainingSec = TOTAL_SECONDS - elapsedSec;
+
+        elTimer.textContent = formatSeconds(remainingSec);
+        elTimer.classList.remove("timer-warn", "timer-danger");
+
+        if (remainingSec <= 60 && remainingSec > 0) {
+          elTimer.classList.add("timer-danger");
+          elWarnBanner.style.display = "block";
+        } else if (remainingSec <= 180) {
+          elTimer.classList.add("timer-warn");
+          elWarnBanner.style.display = "none";
+        } else {
+          elWarnBanner.style.display = "none";
+        }
+
+        if (remainingSec <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          elTimer.textContent = "00:00";
+          elWarnBanner.style.display = "none";
+          modalSkip.style.display = "none";
+          finishGame("timeout");
+        }
+      }
+
+      // ==========================================
+      // 不正離脱検知（visibilitychange + window blur）
+      // ==========================================
+      function handlePageLeave() {
+        return; // 不正ルールなし（2026-12-15 松井さん指示）
+        if (state.phase !== "playing" || !monitorArmed) return;
+        const now = Date.now();
+        // 500msデバウンスで二重カウント防止
+        if (now - lastLeaveTimestamp < 500) return;
+        lastLeaveTimestamp = now;
+
+        state.leaveCount += 1;
+        saveState();
+        updateHeartsUI();
+        triggerDamageFlash();
+        playSeWrong();
+
+        if (state.leaveCount > MAX_ALLOWED_LEAVES) {
+          // 4回目で即失格
+          modalWarning.style.display = "none";
+          modalSkip.style.display = "none";
+          finishGame("disqualified");
+        } else {
+          const leftChances = MAX_ALLOWED_LEAVES - state.leaveCount;
+          const warnMsg =
+            `べつの タブや アプリへの いどうを けんちしました！\n\n` +
+            `【げんざいの りだつ回数： ${state.leaveCount} / ${MAX_ALLOWED_LEAVES} かい】\n` +
+            (leftChances === 0
+              ? `⚠️ つぎに りだつすると 即しっかく になります！`
+              : `あと ${leftChances} かい まで きょようされます（4かいめで しっかく）。`);
+          modalWarningText.innerText = warnMsg;
+          modalWarning.style.display = "flex";
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          handlePageLeave();
+        }
+      });
+
+      window.addEventListener("blur", () => {
+        handlePageLeave();
+      });
+
+      btnResumeQuiz.addEventListener("click", () => {
+        modalWarning.style.display = "none";
+        if (state.phase === "playing") {
+          inputAnswer.focus();
+        }
+      });
+
+      // ==========================================
+      // 問題表示・回答判定・スキップ処理
+      // ==========================================
+      function renderQuestion() {
+        const q = QUESTIONS[state.currentIndex];
+        elFloorLabel.textContent = `第${q.floor}階層 / 全10階層`;
+        elScoreMiniLabel.textContent = `せいかい: ${state.score}もん`;
+        elWrongLabel.textContent = `ミス: ${state.wrongCount}`;
+        elSpriteBox.innerHTML = getMonsterSVG(q.spriteType, q.spriteColor);
+        elMonsterName.textContent = q.monster;
+        elQuestionText.textContent = q.question;
+
+        inputAnswer.value = "";
+        inputAnswer.disabled = false;
+        btnSubmitAnswer.disabled = false;
+        btnSkip.disabled = false;
+        updateHintButton();
+        isTransitioningQuestion = false;
+
+        showTypewriterMessage(`${q.monster}が あらわれた！\nなぞを といて こうげきせよ！`);
+        setTimeout(() => {
+          if (state.phase === "playing" && modalWarning.style.display !== "flex" && modalSkip.style.display !== "flex") {
+            inputAnswer.focus();
+          }
+        }, 100);
+      }
+
+      function advanceToNextQuestion(isCorrect, displayMessage) {
+        isTransitioningQuestion = true;
+        inputAnswer.disabled = true;
+        btnSubmitAnswer.disabled = true;
+        btnSkip.disabled = true;
+        btnHint.disabled = true;
+
+        if (isCorrect) {
+          state.score += 1;
+          elScoreMiniLabel.textContent = `せいかい: ${state.score}もん`;
+          playSeCorrect();
+        } else {
+          playSeSkip();
+        }
+
+        const nextIdx = state.currentIndex + 1;
+        state.currentIndex = nextIdx;
+        saveState();
+
+        showTypewriterMessage(displayMessage, () => {
+          setTimeout(() => {
+            if (state.phase !== "playing") return;
+            if (nextIdx >= QUESTIONS.length) {
+              finishGame("clear");
+            } else {
+              renderQuestion();
+            }
+          }, 850);
+        });
+      }
+
+      function checkAnswer() {
+        if (state.phase !== "playing" || isTransitioningQuestion) return;
+        const rawVal = inputAnswer.value;
+        const normalized = normalizeInput(rawVal);
+
+        if (!normalized) {
+          showTypewriterMessage("こたえを にゅうりょく してください！");
+          return;
+        }
+
+        // 最終入力履歴を更新
+        state.answers[state.currentIndex] = rawVal.trim();
+
+        const q = QUESTIONS[state.currentIndex];
+        const validList = q.answers.map((ans) => normalizeInput(ans));
+
+        if (validList.includes(normalized)) {
+          advanceToNextQuestion(true, `かいしんの いちげき！\n${q.monster}を たおした！`);
+        } else {
+          state.wrongCount += 1;
+          saveState();
+          elWrongLabel.textContent = `ミス: ${state.wrongCount}`;
+          updateHeartsUI();
+          playSeWrong();
+          triggerShake();
+          if (state.wrongCount >= MAX_LIFE) {
+            showTypewriterMessage(`ミス！ ライフが なくなった！\nゲームオーバー…`);
+            setTimeout(() => finishGame("dead"), 900);
+          } else {
+            showTypewriterMessage(`ミス！ こうげきは はずれた！\n「${rawVal.trim()}」では ないようだ…\nのこりライフ ${MAX_LIFE - state.wrongCount}`);
+            inputAnswer.select();
+          }
+        }
+      }
+
+      btnSubmitAnswer.addEventListener("click", checkAnswer);
+      inputAnswer.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          checkAnswer();
+        }
+      });
+
+
+      function updateHintButton() {
+        const left = Math.max(0, 3 - (state.hintsUsed || 0));
+        btnHint.textContent = `💡 ヒント（のこり${left}かい）`;
+        btnHint.disabled = left <= 0 || (state.hintUsedFor || []).includes(state.currentIndex);
+      }
+
+      btnHint.addEventListener("click", () => {
+        if (state.phase !== "playing" || isTransitioningQuestion) return;
+        if (!state.hintUsedFor) state.hintUsedFor = [];
+        if ((state.hintsUsed || 0) >= 3 || state.hintUsedFor.includes(state.currentIndex)) return;
+        const q = QUESTIONS[state.currentIndex];
+        state.hintsUsed = (state.hintsUsed || 0) + 1;
+        state.hintUsedFor.push(state.currentIndex);
+        saveState();
+        updateHintButton();
+        playTone(880, 0.12, "square", 0, 0.05);
+        showTypewriterMessage(`💡 ヒント：${q.hint}\n（ヒントのこり ${3 - state.hintsUsed}かい）`);
+        inputAnswer.focus();
+      });
+
+      // スキップボタン＆確認モーダル処理
+      btnSkip.addEventListener("click", () => {
+        if (state.phase !== "playing" || isTransitioningQuestion) return;
+        modalSkip.style.display = "flex";
+      });
+
+      btnCancelSkip.addEventListener("click", () => {
+        modalSkip.style.display = "none";
+        if (state.phase === "playing") {
+          inputAnswer.focus();
+        }
+      });
+
+      btnConfirmSkip.addEventListener("click", () => {
+        modalSkip.style.display = "none";
+        if (state.phase !== "playing" || isTransitioningQuestion) return;
+
+        const q = QUESTIONS[state.currentIndex];
+        state.answers[state.currentIndex] = "スキップ";
+        advanceToNextQuestion(false, `${q.monster}から にげだした！\n（第${q.floor}問は スキップ：0てん）`);
+      });
+
+      // ==========================================
+      // ゲーム開始処理
+      // ==========================================
+      btnStart.addEventListener("click", () => {
+        const nameVal = inputName.value.trim();
+        if (!nameVal) {
+          elStartError.textContent = "⚠️ ゆうしゃの なまえを にゅうりょく してください。";
+          inputName.focus();
+          return;
+        }
+        if (!checkAgree.checked) {
+          elStartError.textContent = "⚠️ ルールへの どういに チェックを いれてください。";
+          return;
+        }
+
+        elStartError.textContent = "";
+        initAudio();
+
+        state.phase = "playing";
+        state.name = nameVal;
+        state.startTime = Date.now();
+        state.currentIndex = 0;
+        state.score = 0;
+        state.leaveCount = 0;
+        state.wrongCount = 0;
+        state.hintsUsed = 0;
+        state.hintUsedFor = [];
+        state.answers = Array(10).fill("-");
+        state.submitted = false;
+        saveState();
+
+        enterPlayingScreen();
+        startBgm();
+      });
+
+      function enterPlayingScreen() {
+        screenStart.classList.add("hidden");
+        screenResult.classList.add("hidden");
+        screenGame.classList.remove("hidden");
+
+        updateHeartsUI();
+        renderQuestion();
+        startTimerLoop();
+
+        // 開始直後の誤検知を防ぐため1.5秒後に離脱監視を有効化
+        monitorArmed = false;
+        setTimeout(() => {
+          if (state.phase === "playing") {
+            monitorArmed = true;
+          }
+        }, 1500);
+      }
+
+      // ==========================================
+      // ゲーム終了＆GAS自動送信処理
+      // ==========================================
+      function finishGame(reason) {
+        if (state.phase === "finished") return;
+        stopBgm();
+
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        monitorArmed = false;
+        elWarnBanner.style.display = "none";
+
+        state.phase = "finished";
+        state.endTime = Date.now();
+
+        const currentFloorNum = Math.min(10, state.currentIndex + 1);
+        let elapsedSec = Math.floor((state.endTime - state.startTime) / 1000);
+
+        if (reason === "timeout") {
+          elapsedSec = TOTAL_SECONDS;
+          state.status = `時間切れ（第${currentFloorNum}階層で終了）`;
+          playSeWrong();
+        } else if (reason === "dead") {
+          state.status = `ゲームオーバー（ライフ0・第${currentFloorNum}階層で終了）`;
+          playSeWrong();
+        } else if (reason === "disqualified") {
+          state.status = `不正離脱失格（4回目・第${currentFloorNum}階層）`;
+        } else {
+          // clear（全10階層到達完了）
+          state.status = `正常完了`;
+          playSeClear();
+        }
+
+        const timeStr = formatSeconds(elapsedSec);
+        const scoreNum = state.score;
+
+        saveState();
+        renderResultScreen(reason, scoreNum, timeStr);
+        sendToGAS(scoreNum, timeStr);
+      }
+
+      function renderResultScreen(reason, scoreNum, timeStr) {
+        screenStart.classList.add("hidden");
+        screenGame.classList.add("hidden");
+        screenResult.classList.remove("hidden");
+
+        updateHeartsUI();
+        elTimer.textContent = reason === "timeout"
+          ? "00:00"
+          : formatSeconds(Math.max(0, TOTAL_SECONDS - Math.floor((state.endTime - state.startTime) / 1000)));
+        elTimer.classList.remove("timer-warn", "timer-danger");
+
+        const elHeading = document.getElementById("result-heading");
+        if (reason === "clear") {
+          elHeading.textContent = "🎉 ぜん10かいそう クリア！ 🎉";
+          elHeading.style.color = "var(--gold-color)";
+        } else if (reason === "dead") {
+          elHeading.textContent = "💀 ゲームオーバー 💀";
+          elHeading.style.color = "var(--danger-color)";
+        } else if (reason === "disqualified") {
+          elHeading.textContent = "❌ ふせいけんち・しっかく ❌";
+          elHeading.style.color = "var(--danger-color)";
+        } else {
+          elHeading.textContent = "⌛ じかんぎれ・ゲームオーバー";
+          elHeading.style.color = "var(--danger-color)";
+        }
+
+        document.getElementById("res-name").textContent = state.name;
+        document.getElementById("res-status").textContent = state.status;
+        document.getElementById("res-score").textContent = `${scoreNum} / 10`;
+        document.getElementById("res-time").textContent = timeStr;
+        document.getElementById("res-wrong").textContent = `${state.wrongCount}かい`;
+
+        const summaryLines = [
+          "【HOPzダンジョン！車掌は誰の手に？ 結果】",
+          `名前：${state.name}`,
+          `状態：${state.status}`,
+          `正解数：${scoreNum} / 10`,
+          `タイム：${timeStr}`,
+          `ミス：${state.wrongCount}回`,
+          `解答：${state.answers.join(" / ")}`
+        ].join("\n");
+        document.getElementById("result-summary-text").value = summaryLines;
+      }
+
+      function sendToGAS(scoreNum, timeStr) {
+        const elGasBox = document.getElementById("gas-status-box");
+        const elFallback = document.getElementById("fallback-copy-area");
+
+        // 二重送信防止
+        if (state.submitted) {
+          if (state.gasSentSuccess === false) {
+            elGasBox.innerHTML = `<span style="color: var(--danger-color);">⚠️ そうしんに しっぱいしました。</span><br>したの けっかを コピーして うんえいへ おくってください。`;
+            elFallback.classList.remove("hidden");
+          } else {
+            elGasBox.innerHTML = `<span style="color: var(--safe-color);">✅ けっかは すでに そうしんずみ です。</span><br>（このがめんは ロックされています）`;
+          }
+          return;
+        }
+
+        state.submitted = true;
+        saveState();
+
+        const payload = {
+          name: state.name,
+          score: scoreNum,
+          time: timeStr,
+          status: state.status,
+          leaveCount: state.leaveCount,
+          wrongCount: state.wrongCount,
+          answers: state.answers
+        };
+
+        fetch(GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        })
+          .then(() => {
+            state.gasSentSuccess = true;
+            saveState();
+            elGasBox.innerHTML = `<span style="color: var(--safe-color);">✅ けっかの じどうそうしんが かんりょうしました！</span><br>このまま がめんを とじて おわりです。`;
+          })
+          .catch(() => {
+            state.gasSentSuccess = false;
+            saveState();
+            elGasBox.innerHTML = `<span style="color: var(--danger-color);">⚠️ つうしんエラーで そうしんに しっぱいしました！</span><br>したの テキストを コピーして 提出してください。`;
+            elFallback.classList.remove("hidden");
+          });
+      }
+
+      // 結果コピーボタン
+      document.getElementById("copy-result-btn").addEventListener("click", () => {
+        const ta = document.getElementById("result-summary-text");
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        try {
+          navigator.clipboard.writeText(ta.value);
+        } catch (e) {
+          document.execCommand("copy");
+        }
+        document.getElementById("copy-feedback").textContent = "コピーしました！";
+      });
+
+      // サウンドON/OFF切替
+      elSoundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        elSoundBtn.textContent = soundEnabled ? "♪ ON" : "♪ OFF";
+        if (soundEnabled) {
+          initAudio();
+          playTone(660, 0.08, "square", 0);
+          if (state.phase === "playing") startBgm();
+        } else {
+          stopBgm();
+        }
+      });
+
+      // ==========================================
+      // 初期化・リロード復元処理
+      // ==========================================
+      function boot() {
+        loadState();
+
+        if (state.phase === "finished") {
+          // すでに完了・失格・時間切れ済みなら即ロック画面
+          const elapsedSec = Math.floor((state.endTime - state.startTime) / 1000);
+          const isTimeout = state.status.startsWith("時間切れ");
+          const isClear = state.status.startsWith("正常完了");
+          const reason = isClear ? "clear" : isTimeout ? "timeout" : "disqualified";
+          const scoreNum = state.score;
+          const timeStr = isTimeout ? "30:00" : formatSeconds(elapsedSec);
+          renderResultScreen(reason, scoreNum, timeStr);
+          return;
+        }
+
+        if (state.phase === "playing") {
+          // プレイ中のリロードは離脱1回分として加算
+          const elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+          if (elapsedSec >= TOTAL_SECONDS) {
+            finishGame("timeout");
+            return;
+          }
+
+          enterPlayingScreen();
+          return;
+        }
+
+        // 初期スタート画面
+        updateHeartsUI();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
