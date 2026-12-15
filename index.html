@@ -1227,14 +1227,14 @@
       }
       function animateHeroAttack(done){
         restartAnim(elHero,"anim-hero-attack");
-        setTimeout(()=>{ playSeAttack(); restartAnim(elSlash,"anim-slash"); restartAnim(elMonsterWrap,"anim-hit");
+        setTimeout(()=>{ restartAnim(elSlash,"anim-slash"); restartAnim(elMonsterWrap,"anim-hit");
           elMonsterDmg.textContent = (96+Math.floor(Math.random()*40))+" ダメージ！"; restartAnim(elMonsterDmg,"anim-dmg"); },240);
         setTimeout(()=>{ elMonsterWrap.classList.remove("anim-hit"); restartAnim(elMonsterWrap,"anim-fall"); },560);
         setTimeout(()=>{ if(done) done(); },1050);
       }
       function animateMonsterAttack(done){
         restartAnim(elMonsterWrap,"anim-monster-attack");
-        setTimeout(()=>{ playSeHurt(); restartAnim(elHero,"anim-hero-hurt");
+        setTimeout(()=>{ restartAnim(elHero,"anim-hero-hurt");
           elBattleField.classList.add("battle-flash-red");
           elHeroDmg.textContent = "いたい！"; restartAnim(elHeroDmg,"anim-dmg"); },260);
         setTimeout(()=>{ elBattleField.classList.remove("battle-flash-red"); if(done) done(); },820);
@@ -1318,8 +1318,10 @@
         const validList = q.answers.map((ans) => normalizeInput(ans));
 
         if (validList.includes(normalized)) {
+          playSeAttack();
           advanceToNextQuestion(true, `ゆうしゃの こうげき！\nかいしんの いちげき！ ${q.monster}を たおした！`);
         } else {
+          playSeHurt();
           state.wrongCount += 1;
           saveState();
           elWrongLabel.textContent = `ミス: ${state.wrongCount}`;
