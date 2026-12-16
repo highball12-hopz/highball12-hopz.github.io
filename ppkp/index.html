@@ -25,7 +25,7 @@ input{font-size:20px;padding:12px;width:90%;border-radius:10px;text-align:center
 </style></head><body><div id="wrap">
 <h1>🥊 HOPz PPKPバトル 🦵</h1>
 <div id="setup">
-<p>敵の攻撃に合わせて同じボタンを押せ！<br>👊パンチにはパンチ、🦵キックにはキック！</p>
+<p>敵の攻撃に合わせて同じボタンを押せ！<br>👊パンチにはパンチ、🦵キックにはキック！<br>⚠️ チャレンジは1人3回まで！</p>
 <input id="name" placeholder="なまえを入れてね" maxlength="24" autocomplete="off"><div id="cands"></div><div id="picked"></div>
 <div class="heroes" id="heroes"></div>
 <button id="start">スタート！</button>
@@ -79,5 +79,8 @@ $('name').addEventListener('input',()=>{const q=$('name').value.trim().toLowerCa
  const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:10px;background:#222;border:2px solid #ffd54a;border-radius:10px;padding:6px;margin:6px auto;width:90%;cursor:pointer;text-align:left';
  d.innerHTML='<img src="'+m.i+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><b>'+m.n+'</b>';
  d.onclick=()=>{$('name').value=m.n;pickedIcon=m.i;c.innerHTML='';$('picked').innerHTML='<img src="'+m.i+'" style="width:64px;height:64px;border-radius:50%;border:3px solid #ffd54a"> '+m.n};c.appendChild(d)})});
-$('start').onclick=()=>{if(!$('name').value.trim()){alert('なまえを入れてね');return}$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('hero').src='sprites/hero'+heroSel+'.png';playing=true;startT=performance.now();bgm();nextEnemy()};
+$('start').onclick=()=>{if(!$('name').value.trim()){alert('なまえを入れてね');return}
+ const key='ppkp_tries_'+$('name').value.trim();const tries=+(localStorage.getItem(key)||0);
+ if(tries>=3){alert('チャレンジは3回までやで！');return}
+ localStorage.setItem(key,tries+1);$('telop').textContent='チャレンジ '+(tries+1)+' / 3回目';$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('hero').src='sprites/hero'+heroSel+'.png';playing=true;startT=performance.now();bgm();nextEnemy()};
 </script></body></html>
