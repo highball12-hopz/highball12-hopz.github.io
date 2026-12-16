@@ -691,6 +691,15 @@
         けっかを サーバーへ そうしんちゅう...
       </div>
 
+      
+      <div id="replay-box" class="hidden" style="margin-top:14px;border:2px solid var(--gold-color);border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-size:17px;line-height:1.7;">時間切れになりました。<br>再プレイしますか？</div>
+        <div style="font-size:13px;color:#ffd54f;margin:8px 0 12px;">※再プレイした際は、一度目のプレイ実績が優先になります</div>
+        <div style="display:flex;gap:10px;">
+          <button type="button" id="replay-yes" class="fc-btn" style="flex:1;border-color:var(--gold-color);color:var(--gold-color);">はい（再プレイ）</button>
+          <button type="button" id="replay-no" class="fc-btn" style="flex:1;">いいえ</button>
+        </div>
+      </div>
       <div id="fallback-copy-area" class="hidden">
         <div style="font-size: 12px; color: var(--gold-color); margin-bottom: 4px;">
           ▼ きろくテキスト（ひつような ばあいは コピーして 提出）
@@ -1599,6 +1608,7 @@
           `解答：${state.answers.join(" / ")}`
         ].join("\n");
         document.getElementById("result-summary-text").value = summaryLines;
+        document.getElementById("replay-box").classList.toggle("hidden", reason !== "timeout");
       }
 
       function sendToGAS(scoreNum, timeStr) {
@@ -1661,6 +1671,26 @@
           document.execCommand("copy");
         }
         document.getElementById("copy-feedback").textContent = "コピーしました！";
+      });
+
+      document.getElementById("replay-yes").addEventListener("click", () => {
+        // 一度目の実績を優先：送信済みフラグは維持したまま再プレイ
+        state.phase = "playing";
+        state.startTime = Date.now();
+        state.currentIndex = 0;
+        state.score = 0;
+        state.leaveCount = 0;
+        state.wrongCount = 0;
+        state.hintsUsed = 0;
+        state.hintUsedFor = [];
+        state.answers = Array(10).fill("-");
+        state.status = "";
+        saveState();
+        enterPlayingScreen();
+        preloadSe(); startBgm();
+      });
+      document.getElementById("replay-no").addEventListener("click", () => {
+        document.getElementById("replay-box").classList.add("hidden");
       });
 
       // サウンドON/OFF切替
