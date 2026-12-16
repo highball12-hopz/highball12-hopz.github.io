@@ -594,6 +594,13 @@
 
       <div class="input-group" style="margin-top: 14px;">
         
+        
+        <label class="fc-label">▶ くにを えらんでね / Country / Negara</label>
+        <div class="hero-select" id="lang-select">
+          <div class="hero-opt lang-opt sel" data-lang="ja" style="font-size:15px;padding:10px 2px;">🇯🇵 日本</div>
+          <div class="hero-opt lang-opt" data-lang="id" style="font-size:15px;padding:10px 2px;">🇮🇩 Indonesia</div>
+          <div class="hero-opt lang-opt" data-lang="en" style="font-size:15px;padding:10px 2px;">🇺🇸 USA</div>
+        </div>
         <label class="fc-label">▶ ゆうしゃを えらんでね</label>
         <div class="hero-select" id="hero-select">
           <div class="hero-opt sel" data-hero="1"><img src="sprites/hero1.png" alt="">けんし</div>
@@ -761,7 +768,7 @@
       // 定数・設定
       // ==========================================
       const GAS_URL = "https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec";
-      const STORAGE_KEY = "hopz_dungeon_v21_reset_1797383125";
+      const STORAGE_KEY = "hopz_dungeon_v22_reset_1797383526";
       const TOTAL_SECONDS = 1800; // 30分
       const MAX_ALLOWED_LEAVES = 3;
       const MAX_LIFE = 5; // ライフ5、5回間違えたらゲームオーバー
@@ -769,7 +776,7 @@
       // ==========================================
       // 全10問マスターデータ（松井さん提示12問から厳選した10問・完全一致）
       // ==========================================
-      const QUESTIONS = [
+      let QUESTIONS = [
         {
           floor: 1,
           monster: "両替スライム",
@@ -861,6 +868,60 @@
           answers: ["蚊がいない", "かがいない", "蚊", "か", "蚊だから", "かだから"]
         }
       ];
+const QUESTIONS_EN = [
+{floor:1,monster:"Change Slime",spriteColor:"#fff",spriteType:"slime",question:"I turned one bill into ten without cutting it. How?",hint:"I got change for it.",answers:["change", "got change", "exchanged it", "broke it", "got it changed"]},
+{floor:2,monster:"Conductor Tiger",spriteColor:"#fff",spriteType:"slime",question:"The train is packed, yet I always get a seat. Why?",hint:"My seat is part of my job.",answers:["conductor", "the conductor", "driver", "train driver", "i am the conductor"]},
+{floor:3,monster:"Fire Dragon",spriteColor:"#fff",spriteType:"slime",question:"Tom ran straight into a burning house. Why?",hint:"Tom is not a kid, he is a grown-up with a job.",answers:["firefighter", "he is a firefighter", "a firefighter"]},
+{floor:4,monster:"Time Wyvern",spriteColor:"#fff",spriteType:"slime",question:"It spins all day long and never gets tired. What is it?",hint:"Its hands keep going around.",answers:["clock", "a clock", "watch"]},
+{floor:5,monster:"Bus Ogre",spriteColor:"#fff",spriteType:"slime",question:"A passenger got off the bus and paid only half fare. Why?",hint:"Some people pay half price.",answers:["child", "a child", "kid", "a kid", "he is a child"]},
+{floor:6,monster:"Beast King Chimera",spriteColor:"#fff",spriteType:"slime",question:"What gets wetter the more it dries?",hint:"You use it after a bath.",answers:["towel", "a towel"]},
+{floor:7,monster:"Harvest Demon King",spriteColor:"#fff",spriteType:"slime",question:"What has a neck but no head?",hint:"You drink from it.",answers:["bottle", "a bottle"]},
+{floor:8,monster:"Green Three-Headed Dragon",spriteColor:"#fff",spriteType:"slime",question:"What has many keys but cannot open a single lock?",hint:"Its keys make music.",answers:["piano", "a piano", "keyboard"]},
+{floor:9,monster:"Fishmonger Death Knight",spriteColor:"#fff",spriteType:"slime",question:"What runs but never walks, has a mouth but never talks, and has a bed but never sleeps?",hint:"It flows to the sea.",answers:["river", "a river"]},
+{floor:10,monster:"Spear Demon King",spriteColor:"#fff",spriteType:"slime",question:"What belongs to you, but everyone else uses it more than you do?",hint:"People call you by it.",answers:["name", "my name", "your name"]}
+];
+const QUESTIONS_ID = [
+{floor:1,monster:"Slime Penukar",spriteColor:"#fff",spriteType:"slime",question:"Satu lembar kertas jadi sepuluh tanpa dipotong. Bagaimana caranya?",hint:"Kertasnya berhubungan dengan uang.",answers:["ditukar", "menukar uang", "ditukar uang", "tukar uang"]},
+{floor:2,monster:"Harimau Kondektur",spriteColor:"#fff",spriteType:"slime",question:"Kereta penuh sesak, tapi aku selalu dapat tempat duduk. Kenapa?",hint:"Tempat dudukku adalah bagian dari pekerjaanku.",answers:["kondektur", "masinis", "saya kondektur", "pengemudi kereta"]},
+{floor:3,monster:"Naga Api Kecil",spriteColor:"#fff",spriteType:"slime",question:"Budi berlari masuk ke rumah yang terbakar. Kenapa?",hint:"Budi bukan anak kecil, dia orang dewasa dengan pekerjaan.",answers:["pemadam kebakaran", "petugas pemadam kebakaran", "dia pemadam kebakaran"]},
+{floor:4,monster:"Naga Waktu",spriteColor:"#fff",spriteType:"slime",question:"Berputar sepanjang hari dan tidak pernah lelah. Apa itu?",hint:"Jarumnya terus berputar.",answers:["jam", "jam dinding"]},
+{floor:5,monster:"Raksasa Bus",spriteColor:"#fff",spriteType:"slime",question:"Seorang penumpang turun dari bus dan hanya membayar setengah tarif. Kenapa?",hint:"Ada orang yang membayar setengah harga.",answers:["anak", "anak-anak", "dia anak-anak", "masih anak"]},
+{floor:6,monster:"Raja Buas Chimera",spriteColor:"#fff",spriteType:"slime",question:"Apa yang makin basah saat makin dikeringkan?",hint:"Dipakai setelah mandi.",answers:["handuk"]},
+{floor:7,monster:"Raja Iblis Panen",spriteColor:"#fff",spriteType:"slime",question:"Apa yang punya leher tapi tidak punya kepala?",hint:"Kamu minum darinya.",answers:["botol"]},
+{floor:8,monster:"Naga Hijau Berkepala Tiga",spriteColor:"#fff",spriteType:"slime",question:"Apa yang punya banyak kunci tapi tidak bisa membuka satu pintu pun?",hint:"Kuncinya menghasilkan musik.",answers:["piano"]},
+{floor:9,monster:"Ksatria Maut Penjual Ikan",spriteColor:"#fff",spriteType:"slime",question:"Apa yang berlari tapi tidak berjalan, punya mulut tapi tidak bicara, dan punya tempat tidur tapi tidak tidur?",hint:"Mengalir ke laut.",answers:["sungai"]},
+{floor:10,monster:"Raja Iblis Tombak",spriteColor:"#fff",spriteType:"slime",question:"Apa milikmu, tapi orang lain lebih sering memakainya daripada kamu?",hint:"Orang memanggilmu dengan itu.",answers:["nama", "namaku", "nama saya"]}
+];
+
+      const QUESTIONS_JA = QUESTIONS;
+      let LANG = localStorage.getItem("hopz_lang") || "ja";
+      const I18N = {
+        ja:{sub:"★ ぜん10かいそう なぞなぞRPG ★",rules:["せいげんじかんは 30ふん（1800びょう）です。","ぜん10もんの なぞなぞに ちょうせん！","わからない もんだいは「スキップ（0てん）」で 次へ すすめます。","ヒントは ぜんぶで3かいまで つかえます。","ライフは 5つ。5かい まちがえると ゲームオーバーです。"],hero:"▶ ゆうしゃを えらんでね",heroes:["けんし","まほうつかい","そうりょ","ぶとうか"],name:"▶ ゆうしゃの なまえ（ひっす）",ph:"なまえを にゅうりょく",agree:"上記のルールに どういして ちょうせんする",start:"▶ ぼうけんに でかける",submit:"⚔ こうげき",skip:"スキップ",hint:"💡 ヒント（のこり{0}かい）",floor:"第{0}階層 / 全10階層",score:"せいかい: {0}もん",wrong:"ミス: {0}",appeared:"{0}が あらわれた！\nなぞを といて こうげきせよ！",correct:"ゆうしゃの こうげき！\nかいしんの いちげき！ {0}を たおした！",hurt:"いたい！",dmg:" ダメージ！",miss:"{0}の こうげき！\n「{1}」では ないようだ…\nのこりライフ {2}",dead:"{0}の こうげき！\nライフが なくなった！ ゲームオーバー…",skipmsg:"{0}から にげだした！\n（第{1}問は スキップ：0てん）",empty:"こたえを にゅうりょく してください！",needname:"⚠️ ゆうしゃの なまえを にゅうりょく してください。",needagree:"⚠️ ルールへの どういに チェックを いれてください。",clear:"🎉 ぜん10かいそう クリア！ 🎉",gameover:"💀 ゲームオーバー 💀",timeout:"⌛ じかんぎれ・ゲームオーバー",replay:"時間切れになりました。<br>再プレイしますか？",replaynote:"※再プレイした際は、一度目のプレイ実績が優先になります",yes:"はい（再プレイ）",no:"いいえ"},
+        en:{sub:"★ 10-floor riddle RPG ★",rules:["Time limit: 30 minutes (1800 seconds).","Answer 10 riddles!","Use Skip (0 points) to move on.","You can use up to 3 hints in total.","You have 5 lives. 5 mistakes = game over."],hero:"▶ Choose your hero",heroes:["Swordsman","Mage","Priest","Martial Artist"],name:"▶ Hero name (required)",ph:"Enter your name",agree:"I agree to the rules above",start:"▶ Start adventure",submit:"⚔ Attack",skip:"Skip",hint:"💡 Hint ({0} left)",floor:"Floor {0} / 10",score:"Correct: {0}",wrong:"Misses: {0}",appeared:"{0} appeared!\nSolve the riddle to attack!",correct:"Hero attacks!\nCritical hit! {0} defeated!",hurt:"Ouch!",dmg:" damage!",miss:"{0} attacks!\n\"{1}\" is not it...\nLives left: {2}",dead:"{0} attacks!\nNo lives left! Game over...",skipmsg:"Ran away from {0}!\n(Floor {1} skipped: 0 points)",empty:"Please enter an answer!",needname:"⚠️ Please enter your hero name.",needagree:"⚠️ Please agree to the rules.",clear:"🎉 All 10 floors cleared! 🎉",gameover:"💀 Game Over 💀",timeout:"⌛ Time up - Game Over",replay:"Time is up.<br>Play again?",replaynote:"* Your first play record takes priority",yes:"Yes (play again)",no:"No"},
+        id:{sub:"★ RPG teka-teki 10 lantai ★",rules:["Batas waktu: 30 menit (1800 detik).","Jawab 10 teka-teki!","Gunakan Lewati (0 poin) untuk lanjut.","Petunjuk maksimal 3 kali.","Nyawa 5. Salah 5 kali = game over."],hero:"▶ Pilih pahlawanmu",heroes:["Pendekar","Penyihir","Pendeta","Ahli Beladiri"],name:"▶ Nama pahlawan (wajib)",ph:"Masukkan namamu",agree:"Saya setuju dengan aturan di atas",start:"▶ Mulai petualangan",submit:"⚔ Serang",skip:"Lewati",hint:"💡 Petunjuk (sisa {0})",floor:"Lantai {0} / 10",score:"Benar: {0}",wrong:"Salah: {0}",appeared:"{0} muncul!\nJawab teka-teki untuk menyerang!",correct:"Pahlawan menyerang!\nSerangan kritis! {0} kalah!",hurt:"Aduh!",dmg:" damage!",miss:"{0} menyerang!\n\"{1}\" bukan jawabannya...\nSisa nyawa: {2}",dead:"{0} menyerang!\nNyawa habis! Game over...",skipmsg:"Kabur dari {0}!\n(Lantai {1} dilewati: 0 poin)",empty:"Masukkan jawaban dulu!",needname:"⚠️ Masukkan nama pahlawanmu.",needagree:"⚠️ Setujui aturannya dulu.",clear:"🎉 Semua 10 lantai selesai! 🎉",gameover:"💀 Game Over 💀",timeout:"⌛ Waktu habis - Game Over",replay:"Waktu habis.<br>Main lagi?",replaynote:"* Catatan permainan pertama yang diprioritaskan",yes:"Ya (main lagi)",no:"Tidak"}
+      };
+      const T = (k,...a)=>{ let s=(I18N[LANG]||I18N.ja)[k]||k; a.forEach((v,i)=>{s=s.replace('{'+i+'}',v)}); return s; };
+      function applyLang(){
+        QUESTIONS = LANG==="en"?QUESTIONS_EN:LANG==="id"?QUESTIONS_ID:QUESTIONS_JA;
+        document.querySelectorAll(".lang-opt").forEach(el=>el.classList.toggle("sel",el.dataset.lang===LANG));
+        const d=I18N[LANG];
+        document.querySelector(".title-sub").textContent=d.sub;
+        document.querySelectorAll(".rules-list li").forEach((li,i)=>{ if(d.rules[i]) li.textContent=d.rules[i]; });
+        const labels=document.querySelectorAll(".fc-label");
+        if(labels[0]) labels[0].textContent=d.hero;
+        if(labels[1]) labels[1].textContent=d.name;
+        document.querySelectorAll(".hero-opt").forEach((el,i)=>{ el.childNodes[1].textContent=d.heroes[i]; });
+        inputName.placeholder=d.ph;
+        document.querySelector(".checkbox-row span").textContent=d.agree;
+        btnStart.textContent=d.start;
+        btnSubmitAnswer.textContent=d.submit;
+        btnSkip.textContent=d.skip;
+        updateHintButton();
+        const rb=document.getElementById("replay-box");
+        if(rb){ rb.children[0].innerHTML=d.replay; rb.children[1].textContent=d.replaynote;
+          document.getElementById("replay-yes").textContent=d.yes;
+          document.getElementById("replay-no").textContent=d.no; }
+      }
 
       // ==========================================
       // ドット絵SVG生成（ファミコン風）
@@ -1272,7 +1333,7 @@
       function animateHeroAttack(done){
         restartAnim(elHero,"anim-hero-attack");
         setTimeout(()=>{ restartAnim(elSlash,"anim-slash"); restartAnim(elMonsterWrap,"anim-hit");
-          elMonsterDmg.textContent = (96+Math.floor(Math.random()*40))+" ダメージ！"; spawnSparks(72,45); document.getElementById("monster-hp-fill").style.width="0%"; restartAnim(elMonsterDmg,"anim-dmg"); },240);
+          elMonsterDmg.textContent = (96+Math.floor(Math.random()*40))+T("dmg"); spawnSparks(72,45); document.getElementById("monster-hp-fill").style.width="0%"; restartAnim(elMonsterDmg,"anim-dmg"); },240);
         setTimeout(()=>{ elMonsterWrap.classList.remove("anim-hit"); restartAnim(elMonsterWrap,"anim-fall"); },560);
         setTimeout(()=>{ if(done) done(); },1050);
       }
@@ -1280,7 +1341,7 @@
         restartAnim(elMonsterWrap,"anim-monster-attack");
         setTimeout(()=>{ restartAnim(elHero,"anim-hero-hurt");
           elBattleField.classList.add("battle-flash-red");
-          elHeroDmg.textContent = "いたい！"; spawnSparks(20,45); restartAnim(elHeroDmg,"anim-dmg"); },260);
+          elHeroDmg.textContent = T("hurt"); spawnSparks(20,45); restartAnim(elHeroDmg,"anim-dmg"); },260);
         setTimeout(()=>{ elBattleField.classList.remove("battle-flash-red"); if(done) done(); },820);
       }
       function spawnSparks(xp,yp){ for(let i=0;i<14;i++){ const sp=document.createElement("div"); sp.className="spark"; sp.style.left=xp+"%"; sp.style.top=yp+"%"; const a=Math.random()*Math.PI*2,d=40+Math.random()*70; sp.style.setProperty("--fly",`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-24}px)`); elBattleField.appendChild(sp); setTimeout(()=>sp.remove(),700);} }
@@ -1306,9 +1367,9 @@
 
       function renderQuestion() {
         const q = QUESTIONS[state.currentIndex];
-        elFloorLabel.textContent = `第${q.floor}階層 / 全10階層`;
-        elScoreMiniLabel.textContent = `せいかい: ${state.score}もん`;
-        elWrongLabel.textContent = `ミス: ${state.wrongCount}`;
+        elFloorLabel.textContent = T("floor",q.floor);
+        elScoreMiniLabel.textContent = T("score",state.score);
+        elWrongLabel.textContent = T("wrong",state.wrongCount);
         resetBattleStage(); document.getElementById("monster-hp-fill").style.width="100%";
         elSpriteBox.innerHTML = `<img src="sprites/mon${q.floor}.png" alt="">`;
         elMonsterName.textContent = q.monster;
@@ -1321,7 +1382,7 @@
         updateHintButton();
         isTransitioningQuestion = false;
 
-        showTypewriterMessage(`${q.monster}が あらわれた！\nなぞを といて こうげきせよ！`);
+        showTypewriterMessage(T("appeared",q.monster));
         setTimeout(() => {
           if (state.phase === "playing" && modalWarning.style.display !== "flex" && modalSkip.style.display !== "flex") {
             inputAnswer.focus();
@@ -1338,7 +1399,7 @@
 
         if (isCorrect) {
           state.score += 1;
-          elScoreMiniLabel.textContent = `せいかい: ${state.score}もん`;
+          elScoreMiniLabel.textContent = T("score",state.score);
           playSeCorrect();
         } else {
           playSeSkip();
@@ -1367,7 +1428,7 @@
         const normalized = normalizeInput(rawVal);
 
         if (!normalized) {
-          showTypewriterMessage("こたえを にゅうりょく してください！");
+          showTypewriterMessage(T("empty"));
           return;
         }
 
@@ -1379,12 +1440,12 @@
 
         if (validList.includes(normalized)) {
           playSeAttack();
-          advanceToNextQuestion(true, `ゆうしゃの こうげき！\nかいしんの いちげき！ ${q.monster}を たおした！`);
+          advanceToNextQuestion(true, T("correct",q.monster));
         } else {
           playSeHurt();
           state.wrongCount += 1;
           saveState();
-          elWrongLabel.textContent = `ミス: ${state.wrongCount}`;
+          elWrongLabel.textContent = T("wrong",state.wrongCount);
           updateHeartsUI();
           playSeWrong();
           triggerShake();
@@ -1392,12 +1453,12 @@
           inputAnswer.disabled = true; btnSubmitAnswer.disabled = true;
           animateMonsterAttack(() => {
             if (state.wrongCount >= MAX_LIFE) {
-              showTypewriterMessage(`${q.monster}の こうげき！\nライフが なくなった！ ゲームオーバー…`);
+              showTypewriterMessage(T("dead",q.monster));
               setTimeout(() => finishGame("dead"), 900);
             } else {
               isTransitioningQuestion = false;
               inputAnswer.disabled = false; btnSubmitAnswer.disabled = false;
-              showTypewriterMessage(`${q.monster}の こうげき！\n「${rawVal.trim()}」では ないようだ…\nのこりライフ ${MAX_LIFE - state.wrongCount}`);
+              showTypewriterMessage(T("miss",q.monster,rawVal.trim(),MAX_LIFE-state.wrongCount));
               inputAnswer.focus(); inputAnswer.select();
             }
           });
@@ -1415,7 +1476,7 @@
 
       function updateHintButton() {
         const left = Math.max(0, 3 - (state.hintsUsed || 0));
-        btnHint.textContent = `💡 ヒント（のこり${left}かい）`;
+        btnHint.textContent = T("hint",left);
         btnHint.disabled = left <= 0 || (state.hintUsedFor || []).includes(state.currentIndex);
       }
 
@@ -1452,7 +1513,7 @@
 
         const q = QUESTIONS[state.currentIndex];
         state.answers[state.currentIndex] = "スキップ";
-        advanceToNextQuestion(false, `${q.monster}から にげだした！\n（第${q.floor}問は スキップ：0てん）`);
+        advanceToNextQuestion(false, T("skipmsg",q.monster,q.floor));
       });
 
 
@@ -1507,12 +1568,12 @@
       btnStart.addEventListener("click", () => {
         const nameVal = inputName.value.trim();
         if (!nameVal) {
-          elStartError.textContent = "⚠️ ゆうしゃの なまえを にゅうりょく してください。";
+          elStartError.textContent = T("needname");
           inputName.focus();
           return;
         }
         if (!checkAgree.checked) {
-          elStartError.textContent = "⚠️ ルールへの どういに チェックを いれてください。";
+          elStartError.textContent = T("needagree");
           return;
         }
 
@@ -1610,16 +1671,16 @@
 
         const elHeading = document.getElementById("result-heading");
         if (reason === "clear") {
-          elHeading.textContent = "🎉 ぜん10かいそう クリア！ 🎉";
+          elHeading.textContent = T("clear");
           elHeading.style.color = "var(--gold-color)";
         } else if (reason === "dead") {
-          elHeading.textContent = "💀 ゲームオーバー 💀";
+          elHeading.textContent = T("gameover");
           elHeading.style.color = "var(--danger-color)";
         } else if (reason === "disqualified") {
           elHeading.textContent = "❌ ふせいけんち・しっかく ❌";
           elHeading.style.color = "var(--danger-color)";
         } else {
-          elHeading.textContent = "⌛ じかんぎれ・ゲームオーバー";
+          elHeading.textContent = T("timeout");
           elHeading.style.color = "var(--danger-color)";
         }
 
