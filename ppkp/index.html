@@ -43,7 +43,7 @@ input{font-size:20px;padding:12px;width:90%;border-radius:10px;text-align:center
 </div>
 <script src="members.js"></script><script>
 const GAS="https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec";
-const ENEMIES=[["スライム拳士",60],["車掌タイガー",80],["炎の子竜",100],["時の飛竜",120],["バスの鬼",140],["獣王キメラ",170],["収穫の魔王",200],["緑の三頭竜",240],["魚屋の死神",280],["槍の魔王",340]];
+const ENEMIES=[["スライム拳士",60],["車掌タイガー",80],["炎の子竜",100],["時の飛竜",120],["バスの鬼",140],["獣王キメラ",170],["収穫の魔王",200],["緑の三頭竜",240],["魚屋の死神",280],["槍の魔王",408]];
 let tutorial=0,heroSel=1,php=100,ei=0,turns=0,ehp=0,score=0,combo=0,attack=null,deadline=0,raf=0,startT=0,playing=false,submitted=false;
 const $=id=>document.getElementById(id);
 for(let i=1;i<=4;i++){const im=document.createElement('img');im.src='sprites/hero'+i+'.png';if(i==1)im.className='sel';im.onclick=()=>{heroSel=i;document.querySelectorAll('.heroes img').forEach(x=>x.className='');im.className='sel'};$('heroes').appendChild(im)}
