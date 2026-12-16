@@ -553,6 +553,34 @@
     .hero-sprite img,.monster-wrap img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
     .hero-sprite{width:118px;height:138px;bottom:22px}
     .monster-wrap{width:150px;height:150px;bottom:24px;right:8%}
+
+    /* ===== スクロールなし全体表示 ===== */
+    html,body{height:100%;overflow-x:hidden}
+    #app-container{max-width:480px;margin:0 auto;padding:6px 8px 10px;box-sizing:border-box}
+    .fc-window{padding:10px 12px}
+    .title-main{font-size:26px;line-height:1.25;margin:2px 0}
+    .title-sub{font-size:12px}
+    .rules-list{font-size:12.5px;line-height:1.55;margin:6px 0;padding-left:18px}
+    .fc-label{font-size:13px;margin-top:8px}
+    .hero-opt img{height:52px}
+    .hero-select{margin:4px 0 2px}
+    .fc-input{padding:9px;font-size:15px}
+    .fc-btn{padding:10px;font-size:15px}
+    .checkbox-row{font-size:13px;margin:8px 0}
+    .battle-field{height:196px}
+    .hero-sprite{width:96px;height:112px;bottom:16px}
+    .monster-wrap{width:122px;height:122px;bottom:18px}
+    .question-box{min-height:52px;font-size:15px;line-height:1.55}
+    .message-box{min-height:42px;font-size:13.5px}
+    .status-bar{font-size:12.5px;padding:6px 8px}
+    @media (max-height:700px){
+      .title-main{font-size:22px}
+      .rules-list{font-size:11.5px;line-height:1.45}
+      .hero-opt img{height:42px}
+      .battle-field{height:168px}
+      .hero-sprite{width:80px;height:94px}
+      .monster-wrap{width:104px;height:104px}
+    }
 </style>
 </head>
 <body>
@@ -768,7 +796,7 @@
       // 定数・設定
       // ==========================================
       const GAS_URL = "https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec";
-      const STORAGE_KEY = "hopz_dungeon_v22_reset_1797383526";
+      const STORAGE_KEY = "hopz_dungeon_v23_reset_1797383896";
       const TOTAL_SECONDS = 1800; // 30分
       const MAX_ALLOWED_LEAVES = 3;
       const MAX_LIFE = 5; // ライフ5、5回間違えたらゲームオーバー
