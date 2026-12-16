@@ -26,7 +26,7 @@ input{font-size:20px;padding:12px;width:90%;border-radius:10px;text-align:center
 <h1>🥊 HOPz PPKPバトル 🦵</h1>
 <div id="setup">
 <p>敵の攻撃に合わせて同じボタンを押せ！<br>👊パンチにはパンチ、🦵キックにはキック！</p>
-<input id="name" placeholder="なまえを入れてね" maxlength="24">
+<input id="name" placeholder="なまえを入れてね" maxlength="24" autocomplete="off"><div id="cands"></div><div id="picked"></div>
 <div class="heroes" id="heroes"></div>
 <button id="start">スタート！</button>
 </div>
@@ -41,7 +41,7 @@ input{font-size:20px;padding:12px;width:90%;border-radius:10px;text-align:center
 </div>
 <div id="result" class="hidden"></div>
 </div>
-<script>
+<script src="members.js"></script><script>
 const GAS="https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec";
 const ENEMIES=[["スライム拳士",60],["車掌タイガー",80],["炎の子竜",100],["時の飛竜",120],["バスの鬼",140],["獣王キメラ",170],["収穫の魔王",200],["緑の三頭竜",240],["魚屋の死神",280],["槍の魔王",340]];
 let heroSel=1,php=100,ei=0,turns=0,ehp=0,score=0,combo=0,attack=null,deadline=0,raf=0,startT=0,playing=false,submitted=false;
@@ -63,8 +63,21 @@ function press(kind){if(!playing||!attack)return;const left=deadline-performance
 function check(){if(php<=0)return finish(false);if(ehp<=0){score+=300;ei++;if(ei>=ENEMIES.length)return finish(true);$('msg').textContent='🎉 たおした！';php=Math.min(100,php+15);setTimeout(nextEnemy,900);return}setTimeout(turn,650)}
 function finish(clear){playing=false;clearInterval(bgmTimer);const t=((performance.now()-startT)/1000).toFixed(1);
  $('game').classList.add('hidden');$('result').classList.remove('hidden');
- $('result').innerHTML='<h2>'+(clear?'🏆 クリア！':'💀 ゲームオーバー')+'</h2><p>スコア '+score+'点<br>タイム '+t+'秒<br>たおした敵 '+ei+'体</p>';
+ const rank=clear?(score>=6000?'Sランク 👑':score>=4500?'Aランク 🌟':'Bランク ✨'):'Cランク';
+ $('result').innerHTML='<div style="background:radial-gradient(circle at 50% 0,#ffe082,#4a148c 60%,#111);border:4px solid #ffd54a;border-radius:20px;padding:24px;margin-top:20px;box-shadow:0 0 40px #ffd54a66">'
+ +(pickedIcon?'<img src="'+pickedIcon+'" style="width:90px;height:90px;border-radius:50%;border:4px solid #ffd54a">':'')
+ +'<h2 style="font-size:34px;margin:8px">'+(clear?'🏆 クリア！':'💀 ゲームオーバー')+'</h2>'
+ +'<div style="font-size:26px;color:#ffd54a;font-weight:900">'+rank+'</div>'
+ +'<p style="font-size:20px;line-height:1.8">'+$('name').value+'<br>スコア <b>'+score+'点</b><br>タイム '+t+'秒<br>たおした敵 '+ei+' / 10体</p>'
+ +'<button onclick="location.reload()" style="background:#43a047;width:80%">もう一回あそぶ</button></div>';
  if(!submitted){submitted=true;fetch(GAS,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:$('name').value||'ななし',score:ei+' / 10',time:t,status:clear?'PPKPバトル クリア':'PPKPバトル ゲームオーバー',details:[{question:'PPKP',answer:'スコア'+score,correct:clear}]})}).catch(()=>{})}}
 $('punch').onclick=()=>press('punch');$('kick').onclick=()=>press('kick');
+
+let pickedIcon='';
+$('name').addEventListener('input',()=>{const q=$('name').value.trim().toLowerCase();const c=$('cands');c.innerHTML='';if(!q)return;
+ (window.MEMBERS||[]).filter(m=>m.n.toLowerCase().includes(q)||(m.a||'').toLowerCase().includes(q)).slice(0,6).forEach(m=>{
+ const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:10px;background:#222;border:2px solid #ffd54a;border-radius:10px;padding:6px;margin:6px auto;width:90%;cursor:pointer;text-align:left';
+ d.innerHTML='<img src="'+m.i+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><b>'+m.n+'</b>';
+ d.onclick=()=>{$('name').value=m.n;pickedIcon=m.i;c.innerHTML='';$('picked').innerHTML='<img src="'+m.i+'" style="width:64px;height:64px;border-radius:50%;border:3px solid #ffd54a"> '+m.n};c.appendChild(d)})});
 $('start').onclick=()=>{if(!$('name').value.trim()){alert('なまえを入れてね');return}$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('hero').src='sprites/hero'+heroSel+'.png';playing=true;startT=performance.now();bgm();nextEnemy()};
 </script></body></html>
