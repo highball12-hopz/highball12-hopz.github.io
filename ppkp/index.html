@@ -54,9 +54,9 @@ function draw(){$('php').style.width=Math.max(0,php)+'%';const maxhp=ei<0?75:ENE
 function nextEnemy(){ehp=ei<0?75:ENEMIES[ei][1];$('enemy').src='sprites/mon'+(ei<0?1:ei+1)+'.png';if(ei<0){$('msg').textContent='🎓 チュートリアル';$('telop').textContent='時間は止まってる。敵と同じボタンを押そう！'}draw();setTimeout(turn,700)}
 function turn(){if(!playing)return;attack=Math.random()<.5?'punch':'kick';if(ei>=0)turns++;const win=ei<0?999999:Math.max(500,1600-ei*80-turns*12);deadline=performance.now()+win;
  $('msg').textContent=attack=='punch'?'👊 パンチが来る！':'🦵 キックが来る！';$('enemy').classList.add('atk');se(attack=='punch'?180:120,.2);
- const tick=()=>{if(ei<0){$('timerfill').style.width='100%';return}const left=deadline-performance.now();$('timerfill').style.width=Math.max(0,left/win*100)+'%';if(left<=0){miss('おそい！');return}raf=requestAnimationFrame(tick)};tick()}
-function miss(t){cancelAnimationFrame(raf);combo=0;if(ei<0){$('msg').textContent='❌ ちがうボタンやで！もう一回';attack=null;setTimeout(turn,700);return}php-=8+ei*2;$('msg').textContent='💥 '+t+' -'+(8+ei*2);$('hero').classList.add('hit');se(90,.3);setTimeout(()=>{$('hero').classList.remove('hit');$('enemy').classList.remove('atk')},300);draw();check()}
-function press(kind){if(!playing||!attack)return;const left=deadline-performance.now();cancelAnimationFrame(raf);$('enemy').classList.remove('atk');
+ const tick=()=>{if(ei<0){$('timerfill').style.width='100%';return}const left=deadline-performance.now();$('timerfill').style.width=Math.max(0,left/win*100)+'%';if(left<=0){if(attack)miss('おそい！');return}raf=requestAnimationFrame(tick)};tick()}
+function miss(t){attack=null;cancelAnimationFrame(raf);combo=0;if(ei<0){$('msg').textContent='❌ ちがうボタンやで！もう一回';attack=null;setTimeout(turn,700);return}php-=8+ei*2;$('msg').textContent='💥 '+t+' -'+(8+ei*2);$('hero').classList.add('hit');se(90,.3);setTimeout(()=>{$('hero').classList.remove('hit');$('enemy').classList.remove('atk')},300);draw();check()}
+function press(kind){if(!playing||!attack)return;const left=deadline-performance.now();if(ei>=0&&left<=0)return;cancelAnimationFrame(raf);$('enemy').classList.remove('atk');
  if(kind!==attack){attack=null;miss('まちがえた！');return}
  combo++;const dmg=25;ehp-=dmg;score+=100;$('msg').textContent='✨ カウンター！';$('telop').textContent=dmg+'ダメージ！ コンボ'+combo;
  $('hero').classList.add('atk');$('enemy').classList.add('hit');se(660,.15);setTimeout(()=>{$('hero').classList.remove('atk');$('enemy').classList.remove('hit')},250);attack=null;draw();check()}
