@@ -97,7 +97,9 @@ class Battle extends Phaser.Scene{
  }
  showMonster(){
   const q=QUESTIONS[st.i];
-  this.mon.setAlpha(1).setY(195).setScale(1.9).clearTint().setTint(q.c);
+  this.tweens.killTweensOf(this.mon);
+  this.mon.setAlpha(1).setX(360).setY(195).setScale(1.9).clearTint().setTint(q.c);
+  this.tweens.add({targets:this.mon,y:185,duration:900,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
   this.monName.setText(q.m);
  }
 }
