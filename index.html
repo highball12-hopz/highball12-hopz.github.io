@@ -1365,6 +1365,10 @@ const QUESTIONS_ID = [
       }));
       applyHero();
 
+      document.querySelectorAll(".lang-opt").forEach(el=>el.addEventListener("click",()=>{
+        LANG=el.dataset.lang; try{localStorage.setItem("hopz_lang",LANG);}catch(e){} applyLang();
+      }));
+      applyLang();
       function renderQuestion() {
         const q = QUESTIONS[state.currentIndex];
         elFloorLabel.textContent = T("floor",q.floor);
