@@ -50,20 +50,17 @@ for(let i=1;i<=4;i++){const im=document.createElement('img');im.src='sprites/her
 // BGM: WebAudio chiptune loop
 let AC,bgmTimer;function bgm(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();const notes=[262,330,392,523,392,330,294,392];let i=0;clearInterval(bgmTimer);bgmTimer=setInterval(()=>{if(!playing)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=notes[i++%notes.length];g.gain.value=.04;o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.18)},220)}
 function se(f,d=.12){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
-function draw(){$('php').style.width=Math.max(0,php)+'%';$('ehp').style.width=Math.max(0,ehp/ENEMIES[ei][1]*100)+'%';$('ename').textContent=(ei+1)+'体目 '+ENEMIES[ei][0];$('score').textContent='スコア '+score+'　コンボ '+combo}
-function nextEnemy(){ehp=ENEMIES[ei][1];$('enemy').src='sprites/mon'+(ei+1)+'.png';draw();setTimeout(turn,700)}
-function turn(){if(!playing)return;attack=Math.random()<.5?'punch':'kick';turns++;const win=Math.max(500,1600-ei*80-turns*12);deadline=performance.now()+win;
+function draw(){$('php').style.width=Math.max(0,php)+'%';const maxhp=ei<0?75:ENEMIES[ei][1];$('ehp').style.width=Math.max(0,ehp/maxhp*100)+'%';$('ename').textContent=ei<0?'🎓 チュートリアル':(ei+1)+'体目 '+ENEMIES[ei][0];$('score').textContent='スコア '+score+'　コンボ '+combo}
+function nextEnemy(){ehp=ei<0?75:ENEMIES[ei][1];$('enemy').src='sprites/mon'+(ei<0?1:ei+1)+'.png';if(ei<0){$('msg').textContent='🎓 チュートリアル';$('telop').textContent='時間は止まってる。敵と同じボタンを押そう！'}draw();setTimeout(turn,700)}
+function turn(){if(!playing)return;attack=Math.random()<.5?'punch':'kick';if(ei>=0)turns++;const win=ei<0?999999:Math.max(500,1600-ei*80-turns*12);deadline=performance.now()+win;
  $('msg').textContent=attack=='punch'?'👊 パンチが来る！':'🦵 キックが来る！';$('enemy').classList.add('atk');se(attack=='punch'?180:120,.2);
- const tick=()=>{const left=deadline-performance.now();$('timerfill').style.width=Math.max(0,left/win*100)+'%';if(left<=0){miss('おそい！');return}raf=requestAnimationFrame(tick)};tick()}
-function miss(t){cancelAnimationFrame(raf);combo=0;php-=8+ei*2;$('msg').textContent='💥 '+t+' -'+(8+ei*2);$('hero').classList.add('hit');se(90,.3);setTimeout(()=>{$('hero').classList.remove('hit');$('enemy').classList.remove('atk')},300);draw();check()}
-function press(kind){if(tutorial>0){if(kind!==attack){$('msg').textContent='❌ ちがうボタンやで！';return}
- if(tutorial==2){tutorial=1;$('msg').textContent='✨ その調子！';$('telop').textContent='次はキック！敵のキックにはキックボタン！';attack='kick';return}
- tutorial=0;attack=null;$('msg').textContent='🎉 チュートリアル完了！本番スタート！';localStorage.setItem(window._tryKey,window._tries+1);startT=performance.now();ei=0;php=100;score=0;combo=0;turns=0;setTimeout(nextEnemy,1000);return}
- if(!playing||!attack)return;const left=deadline-performance.now();cancelAnimationFrame(raf);$('enemy').classList.remove('atk');
+ const tick=()=>{if(ei<0){$('timerfill').style.width='100%';return}const left=deadline-performance.now();$('timerfill').style.width=Math.max(0,left/win*100)+'%';if(left<=0){miss('おそい！');return}raf=requestAnimationFrame(tick)};tick()}
+function miss(t){cancelAnimationFrame(raf);combo=0;if(ei<0){$('msg').textContent='❌ ちがうボタンやで！もう一回';attack=null;setTimeout(turn,700);return}php-=8+ei*2;$('msg').textContent='💥 '+t+' -'+(8+ei*2);$('hero').classList.add('hit');se(90,.3);setTimeout(()=>{$('hero').classList.remove('hit');$('enemy').classList.remove('atk')},300);draw();check()}
+function press(kind){if(!playing||!attack)return;const left=deadline-performance.now();cancelAnimationFrame(raf);$('enemy').classList.remove('atk');
  if(kind!==attack){attack=null;miss('まちがえた！');return}
  combo++;const dmg=25;ehp-=dmg;score+=100;$('msg').textContent='✨ カウンター！';$('telop').textContent=dmg+'ダメージ！ コンボ'+combo;
  $('hero').classList.add('atk');$('enemy').classList.add('hit');se(660,.15);setTimeout(()=>{$('hero').classList.remove('atk');$('enemy').classList.remove('hit')},250);attack=null;draw();check()}
-function check(){if(php<=0)return finish(false);if(ehp<=0){score+=300;ei++;if(ei>=ENEMIES.length)return finish(true);$('msg').textContent='🎉 たおした！';php=Math.min(100,php+15);setTimeout(nextEnemy,900);return}setTimeout(turn,650)}
+function check(){if(php<=0)return finish(false);if(ehp<=0){if(ei<0){ei=0;score=0;combo=0;turns=0;php=100;startT=performance.now();localStorage.setItem(window._tryKey,window._tries+1);$('msg').textContent='🎉 チュートリアル完了！本番スタート！';setTimeout(nextEnemy,1000);return}score+=300;ei++;if(ei>=ENEMIES.length)return finish(true);$('msg').textContent='🎉 たおした！';php=Math.min(100,php+15);setTimeout(nextEnemy,900);return}setTimeout(turn,650)}
 function finish(clear){playing=false;clearInterval(bgmTimer);const t=((performance.now()-startT)/1000).toFixed(1);
  $('game').classList.add('hidden');$('result').classList.remove('hidden');
  const rank=clear?(score>=6000?'Sランク 👑':score>=4500?'Aランク 🌟':'Bランク ✨'):'Cランク';
@@ -86,5 +83,5 @@ $('name').addEventListener('input',()=>{const q=$('name').value.trim().toLowerCa
 $('start').onclick=()=>{if(!$('name').value.trim()){alert('なまえを入れてね');return}
  const key='ppkp_tries_'+$('name').value.trim();const tries=+(localStorage.getItem(key)||0);
  if(tries>=3){alert('チャレンジは3回までやで！');return}
- window._tryKey=key;window._tries=tries;$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('hero').src='sprites/hero'+heroSel+'.png';playing=true;tutorial=2;startT=performance.now();bgm();$('msg').textContent='🎓 チュートリアル';$('telop').textContent='敵のパンチにはパンチボタン！';ehp=9999;draw();setTimeout(()=>{attack='punch';deadline=performance.now()+99999},800)};
+ window._tryKey=key;window._tries=tries;$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('hero').src='sprites/hero'+heroSel+'.png';playing=true;ei=-1;startT=performance.now();bgm();nextEnemy()};
 </script></body></html>
