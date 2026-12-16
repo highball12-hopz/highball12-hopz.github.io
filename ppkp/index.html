@@ -28,7 +28,7 @@ input{font-size:20px;padding:12px;width:90%;border-radius:10px;text-align:center
 <p style="background:#000;border:3px solid #ffd54a;border-radius:12px;padding:14px;font-size:19px;line-height:1.7;color:#fff;text-shadow:2px 2px #c62828">敵の攻撃に合わせて同じボタンを押せ！<br>👊パンチにはパンチ、🦵キックにはキック！<br>⚠️ チャレンジは1人3回まで！</p>
 <input id="name" placeholder="なまえを入れてね" maxlength="24" autocomplete="off"><div id="cands"></div><div id="picked"></div>
 <div class="heroes" id="heroes"></div>
-<button id="demo" style="background:#6a1b9a;width:90%;margin-bottom:10px">※ サンプル（デモを見る）</button><button id="start">スタート！</button><div id="demobox" class="hidden" style="background:#000;border:3px solid #29b6f6;border-radius:12px;padding:16px;margin-top:10px;font-size:20px;line-height:1.8"></div>
+<button id="start">スタート！</button><div id="demobox" class="hidden" style="background:#000;border:3px solid #29b6f6;border-radius:12px;padding:16px;margin-top:10px;font-size:20px;line-height:1.8"></div>
 </div>
 <div id="game" class="hidden" style="display:flex;flex-direction:column;flex:1">
 <div>ゆうしゃ HP<div class="bar"><div class="fill" id="php"></div></div></div>
@@ -44,7 +44,7 @@ input{font-size:20px;padding:12px;width:90%;border-radius:10px;text-align:center
 <script src="members.js"></script><script>
 const GAS="https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec";
 const ENEMIES=[["スライム拳士",60],["車掌タイガー",80],["炎の子竜",100],["時の飛竜",120],["バスの鬼",140],["獣王キメラ",170],["収穫の魔王",200],["緑の三頭竜",240],["魚屋の死神",280],["槍の魔王",340]];
-let heroSel=1,php=100,ei=0,turns=0,ehp=0,score=0,combo=0,attack=null,deadline=0,raf=0,startT=0,playing=false,submitted=false;
+let tutorial=0,heroSel=1,php=100,ei=0,turns=0,ehp=0,score=0,combo=0,attack=null,deadline=0,raf=0,startT=0,playing=false,submitted=false;
 const $=id=>document.getElementById(id);
 for(let i=1;i<=4;i++){const im=document.createElement('img');im.src='sprites/hero'+i+'.png';if(i==1)im.className='sel';im.onclick=()=>{heroSel=i;document.querySelectorAll('.heroes img').forEach(x=>x.className='');im.className='sel'};$('heroes').appendChild(im)}
 // BGM: WebAudio chiptune loop
@@ -56,7 +56,10 @@ function turn(){if(!playing)return;attack=Math.random()<.5?'punch':'kick';turns+
  $('msg').textContent=attack=='punch'?'👊 パンチが来る！':'🦵 キックが来る！';$('enemy').classList.add('atk');se(attack=='punch'?180:120,.2);
  const tick=()=>{const left=deadline-performance.now();$('timerfill').style.width=Math.max(0,left/win*100)+'%';if(left<=0){miss('おそい！');return}raf=requestAnimationFrame(tick)};tick()}
 function miss(t){cancelAnimationFrame(raf);combo=0;php-=8+ei*2;$('msg').textContent='💥 '+t+' -'+(8+ei*2);$('hero').classList.add('hit');se(90,.3);setTimeout(()=>{$('hero').classList.remove('hit');$('enemy').classList.remove('atk')},300);draw();check()}
-function press(kind){if(!playing||!attack)return;const left=deadline-performance.now();cancelAnimationFrame(raf);$('enemy').classList.remove('atk');
+function press(kind){if(tutorial>0){if(kind!==attack){$('msg').textContent='❌ ちがうボタンやで！';return}
+ if(tutorial==2){tutorial=1;$('msg').textContent='✨ その調子！';$('telop').textContent='次はキック！敵のキックにはキックボタン！';attack='kick';return}
+ tutorial=0;attack=null;$('msg').textContent='🎉 チュートリアル完了！本番スタート！';localStorage.setItem(window._tryKey,window._tries+1);startT=performance.now();ei=0;php=100;score=0;combo=0;turns=0;setTimeout(nextEnemy,1000);return}
+ if(!playing||!attack)return;const left=deadline-performance.now();cancelAnimationFrame(raf);$('enemy').classList.remove('atk');
  if(kind!==attack){attack=null;miss('まちがえた！');return}
  combo++;const dmg=25;ehp-=dmg;score+=100;$('msg').textContent='✨ カウンター！';$('telop').textContent=dmg+'ダメージ！ コンボ'+combo;
  $('hero').classList.add('atk');$('enemy').classList.add('hit');se(660,.15);setTimeout(()=>{$('hero').classList.remove('atk');$('enemy').classList.remove('hit')},250);attack=null;draw();check()}
@@ -72,14 +75,6 @@ function finish(clear){playing=false;clearInterval(bgmTimer);const t=((performan
  +'<button onclick="location.reload()" style="background:#43a047;width:80%">もう一回あそぶ</button></div>';
  if(!submitted){submitted=true;fetch(GAS,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:$('name').value||'ななし',score:ei+' / 10',time:t,status:clear?'PPKPバトル クリア':'PPKPバトル ゲームオーバー',details:[{question:'PPKP',answer:'スコア'+score,correct:clear}]})}).catch(()=>{})}}
 
-$('demo').onclick=()=>{const b=$('demobox');b.classList.remove('hidden');const steps=[
-'👹 敵「パンチ！」👊<br>⬇',
-'👊 敵がパンチで攻撃してくる！<br>⬇',
-'🔴 <b>パンチボタン</b>を押す！<br>⬇',
-'✨ カウンター成功！敵に25ダメージ！<br><br>👹 敵「キック！」🦵<br>⬇',
-'🔵 <b>キックボタン</b>を押す！<br>⬇',
-'✨ カウンター成功！<br><br>⚠️ 違うボタンを押したり、遅れたら自分がダメージ！<br>敵10体を倒したらクリアやで！'];
-let i=0;b.innerHTML=steps[0];const iv=setInterval(()=>{i++;if(i>=steps.length){clearInterval(iv);return}b.innerHTML=steps[i]},1600)};
 $('punch').onclick=()=>press('punch');$('kick').onclick=()=>press('kick');
 
 let pickedIcon='';
@@ -91,5 +86,5 @@ $('name').addEventListener('input',()=>{const q=$('name').value.trim().toLowerCa
 $('start').onclick=()=>{if(!$('name').value.trim()){alert('なまえを入れてね');return}
  const key='ppkp_tries_'+$('name').value.trim();const tries=+(localStorage.getItem(key)||0);
  if(tries>=3){alert('チャレンジは3回までやで！');return}
- localStorage.setItem(key,tries+1);$('telop').textContent='チャレンジ '+(tries+1)+' / 3回目';$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('hero').src='sprites/hero'+heroSel+'.png';playing=true;startT=performance.now();bgm();nextEnemy()};
+ window._tryKey=key;window._tries=tries;$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('hero').src='sprites/hero'+heroSel+'.png';playing=true;tutorial=2;startT=performance.now();bgm();$('msg').textContent='🎓 チュートリアル';$('telop').textContent='敵のパンチにはパンチボタン！';ehp=9999;draw();setTimeout(()=>{attack='punch';deadline=performance.now()+99999},800)};
 </script></body></html>
