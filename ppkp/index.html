@@ -28,7 +28,7 @@ input{font-size:20px;padding:12px;width:90%;border-radius:10px;text-align:center
 <p style="background:#000;border:3px solid #ffd54a;border-radius:12px;padding:14px;font-size:19px;line-height:1.7;color:#fff;text-shadow:2px 2px #c62828">敵の攻撃に合わせて同じボタンを押せ！<br>👊パンチにはパンチ、🦵キックにはキック！<br>⚠️ チャレンジは1人3回まで！</p>
 <input id="name" placeholder="なまえを入れてね" maxlength="24" autocomplete="off"><div id="cands"></div><div id="picked"></div>
 <div class="heroes" id="heroes"></div>
-<button id="start">スタート！</button>
+<button id="demo" style="background:#6a1b9a;width:90%;margin-bottom:10px">※ サンプル（デモを見る）</button><button id="start">スタート！</button><div id="demobox" class="hidden" style="background:#000;border:3px solid #29b6f6;border-radius:12px;padding:16px;margin-top:10px;font-size:20px;line-height:1.8"></div>
 </div>
 <div id="game" class="hidden" style="display:flex;flex-direction:column;flex:1">
 <div>ゆうしゃ HP<div class="bar"><div class="fill" id="php"></div></div></div>
@@ -71,6 +71,15 @@ function finish(clear){playing=false;clearInterval(bgmTimer);const t=((performan
  +'<p style="font-size:20px;line-height:1.8">'+$('name').value+'<br>スコア <b>'+score+'点</b><br>タイム '+t+'秒<br>たおした敵 '+ei+' / 10体</p>'
  +'<button onclick="location.reload()" style="background:#43a047;width:80%">もう一回あそぶ</button></div>';
  if(!submitted){submitted=true;fetch(GAS,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:$('name').value||'ななし',score:ei+' / 10',time:t,status:clear?'PPKPバトル クリア':'PPKPバトル ゲームオーバー',details:[{question:'PPKP',answer:'スコア'+score,correct:clear}]})}).catch(()=>{})}}
+
+$('demo').onclick=()=>{const b=$('demobox');b.classList.remove('hidden');const steps=[
+'👹 敵「パンチ！」👊<br>⬇',
+'👊 敵がパンチで攻撃してくる！<br>⬇',
+'🔴 <b>パンチボタン</b>を押す！<br>⬇',
+'✨ カウンター成功！敵に25ダメージ！<br><br>👹 敵「キック！」🦵<br>⬇',
+'🔵 <b>キックボタン</b>を押す！<br>⬇',
+'✨ カウンター成功！<br><br>⚠️ 違うボタンを押したり、遅れたら自分がダメージ！<br>敵10体を倒したらクリアやで！'];
+let i=0;b.innerHTML=steps[0];const iv=setInterval(()=>{i++;if(i>=steps.length){clearInterval(iv);return}b.innerHTML=steps[i]},1600)};
 $('punch').onclick=()=>press('punch');$('kick').onclick=()=>press('kick');
 
 let pickedIcon='';
