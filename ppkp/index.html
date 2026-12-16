@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HOPz PPKPバトル</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center}
+#wrap{max-width:480px;margin:0 auto;padding:10px;height:100dvh;display:flex;flex-direction:column}
+h1{font-size:22px;margin:4px;color:#ffd54a;text-shadow:2px 2px #c62828}
+#field{position:relative;flex:1;background:linear-gradient(#87ceeb 0 55%,#5d4037 55%);border:4px solid #ffd54a;border-radius:12px;overflow:hidden;min-height:300px}
+#hero,#enemy{position:absolute;bottom:12%;height:46%;transition:transform .12s}
+#hero{left:6%}#enemy{right:6%;transform:scaleX(-1)}
+#hero.atk{transform:translateX(70px)}#enemy.hit{filter:brightness(3)}#hero.hit{filter:brightness(3) hue-rotate(-40deg)}
+#enemy.atk{transform:scaleX(-1) translateX(70px)}
+.bar{height:16px;background:#333;border:2px solid #fff;border-radius:8px;overflow:hidden;margin:4px 0}
+.fill{height:100%;background:#4caf50;transition:width .2s}.fill.e{background:#e53935}
+#msg{font-size:26px;font-weight:900;min-height:36px;color:#ffd54a;text-shadow:2px 2px #000}
+#telop{font-size:18px;min-height:24px}
+#timerbar{height:10px;background:#222;border-radius:5px;overflow:hidden}#timerfill{height:100%;background:#29b6f6;width:100%}
+.btns{display:flex;gap:12px;margin-top:10px}
+button{flex:1;font-size:26px;font-weight:900;padding:20px 0;border-radius:16px;border:4px solid #fff;color:#fff;cursor:pointer}
+#punch{background:#e53935}#kick{background:#1e88e5}button:active{transform:scale(.95)}
+input{font-size:20px;padding:12px;width:90%;border-radius:10px;text-align:center}
+.heroes{display:flex;gap:8px;justify-content:center;margin:8px}.heroes img{width:70px;height:90px;object-fit:contain;background:#222;border:3px solid #555;border-radius:10px;cursor:pointer}
+.heroes img.sel{border-color:#ffd54a;background:#444}
+#start{background:#43a047;width:90%}
+.hidden{display:none}
+</style></head><body><div id="wrap">
+<h1>🥊 HOPz PPKPバトル 🦵</h1>
+<div id="setup">
+<p>敵の攻撃に合わせて同じボタンを押せ！<br>👊パンチにはパンチ、🦵キックにはキック！</p>
+<input id="name" placeholder="なまえを入れてね" maxlength="24">
+<div class="heroes" id="heroes"></div>
+<button id="start">スタート！</button>
+</div>
+<div id="game" class="hidden" style="display:flex;flex-direction:column;flex:1">
+<div>ゆうしゃ HP<div class="bar"><div class="fill" id="php"></div></div></div>
+<div><span id="ename"></span> HP<div class="bar"><div class="fill e" id="ehp"></div></div></div>
+<div id="field"><img id="hero"><img id="enemy"></div>
+<div id="msg"></div><div id="telop"></div>
+<div id="timerbar"><div id="timerfill"></div></div>
+<div class="btns"><button id="punch">👊 パンチ</button><button id="kick">🦵 キック</button></div>
+<div id="score"></div>
+</div>
+<div id="result" class="hidden"></div>
+</div>
+<script>
+const GAS="https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec";
+const ENEMIES=[["スライム拳士",60],["車掌タイガー",80],["炎の子竜",100],["時の飛竜",120],["バスの鬼",140],["獣王キメラ",170],["収穫の魔王",200],["緑の三頭竜",240],["魚屋の死神",280],["槍の魔王",340]];
+let heroSel=1,php=100,ei=0,ehp=0,score=0,combo=0,attack=null,deadline=0,raf=0,startT=0,playing=false,submitted=false;
+const $=id=>document.getElementById(id);
+for(let i=1;i<=4;i++){const im=document.createElement('img');im.src='../sprites/fhero'+i+'.png';if(i==1)im.className='sel';im.onclick=()=>{heroSel=i;document.querySelectorAll('.heroes img').forEach(x=>x.className='');im.className='sel'};$('heroes').appendChild(im)}
+// BGM: WebAudio chiptune loop
+let AC,bgmTimer;function bgm(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();const notes=[262,330,392,523,392,330,294,392];let i=0;clearInterval(bgmTimer);bgmTimer=setInterval(()=>{if(!playing)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=notes[i++%notes.length];g.gain.value=.04;o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.18)},220)}
+function se(f,d=.12){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+function draw(){$('php').style.width=Math.max(0,php)+'%';$('ehp').style.width=Math.max(0,ehp/ENEMIES[ei][1]*100)+'%';$('ename').textContent=(ei+1)+'体目 '+ENEMIES[ei][0];$('score').textContent='スコア '+score+'　コンボ '+combo}
+function nextEnemy(){ehp=ENEMIES[ei][1];$('enemy').src='../sprites/fmon'+(ei+1)+'.png';draw();setTimeout(turn,700)}
+function turn(){if(!playing)return;attack=Math.random()<.5?'punch':'kick';const win=Math.max(650,1400-ei*80);deadline=performance.now()+win;
+ $('msg').textContent=attack=='punch'?'👊 パンチが来る！':'🦵 キックが来る！';$('enemy').classList.add('atk');se(attack=='punch'?180:120,.2);
+ const tick=()=>{const left=deadline-performance.now();$('timerfill').style.width=Math.max(0,left/win*100)+'%';if(left<=0){miss('おそい！');return}raf=requestAnimationFrame(tick)};tick()}
+function miss(t){cancelAnimationFrame(raf);combo=0;php-=8+ei*2;$('msg').textContent='💥 '+t+' -'+(8+ei*2);$('hero').classList.add('hit');se(90,.3);setTimeout(()=>{$('hero').classList.remove('hit');$('enemy').classList.remove('atk')},300);draw();check()}
+function press(kind){if(!playing||!attack)return;const left=deadline-performance.now();cancelAnimationFrame(raf);$('enemy').classList.remove('atk');
+ if(kind!==attack){attack=null;miss('まちがえた！');return}
+ const perfect=left<350;combo++;const dmg=(perfect?34:20)+combo*2;ehp-=dmg;score+=perfect?150:100;$('msg').textContent=perfect?'🌟 PERFECT カウンター！':'✨ カウンター！';$('telop').textContent=dmg+'ダメージ！ コンボ'+combo;
+ $('hero').classList.add('atk');$('enemy').classList.add('hit');se(perfect?880:660,.15);setTimeout(()=>{$('hero').classList.remove('atk');$('enemy').classList.remove('hit')},250);attack=null;draw();check()}
+function check(){if(php<=0)return finish(false);if(ehp<=0){score+=300;ei++;if(ei>=ENEMIES.length)return finish(true);$('msg').textContent='🎉 たおした！';php=Math.min(100,php+15);setTimeout(nextEnemy,900);return}setTimeout(turn,650)}
+function finish(clear){playing=false;clearInterval(bgmTimer);const t=((performance.now()-startT)/1000).toFixed(1);
+ $('game').classList.add('hidden');$('result').classList.remove('hidden');
+ $('result').innerHTML='<h2>'+(clear?'🏆 クリア！':'💀 ゲームオーバー')+'</h2><p>スコア '+score+'点<br>タイム '+t+'秒<br>たおした敵 '+ei+'体</p>';
+ if(!submitted){submitted=true;fetch(GAS,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:$('name').value||'ななし',score:ei+' / 10',time:t,status:clear?'PPKPバトル クリア':'PPKPバトル ゲームオーバー',details:[{question:'PPKP',answer:'スコア'+score,correct:clear}]})}).catch(()=>{})}}
+$('punch').onclick=()=>press('punch');$('kick').onclick=()=>press('kick');
+$('start').onclick=()=>{if(!$('name').value.trim()){alert('なまえを入れてね');return}$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('hero').src='../sprites/fhero'+heroSel+'.png';playing=true;startT=performance.now();bgm();nextEnemy()};
+</script></body></html>
