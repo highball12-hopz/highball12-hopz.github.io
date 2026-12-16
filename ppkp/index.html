@@ -52,7 +52,7 @@ let AC,bgmTimer;function bgm(){AC=AC||new(window.AudioContext||window.webkitAudi
 function se(f,d=.12){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
 function draw(){$('php').style.width=Math.max(0,php)+'%';$('ehp').style.width=Math.max(0,ehp/ENEMIES[ei][1]*100)+'%';$('ename').textContent=(ei+1)+'体目 '+ENEMIES[ei][0];$('score').textContent='スコア '+score+'　コンボ '+combo}
 function nextEnemy(){ehp=ENEMIES[ei][1];$('enemy').src='sprites/mon'+(ei+1)+'.png';draw();setTimeout(turn,700)}
-function turn(){if(!playing)return;attack=Math.random()<.5?'punch':'kick';turns++;const win=Math.max(420,1550-ei*115-turns*22);deadline=performance.now()+win;
+function turn(){if(!playing)return;attack=Math.random()<.5?'punch':'kick';turns++;const win=Math.max(700,1800-ei*80-turns*12);deadline=performance.now()+win;
  $('msg').textContent=attack=='punch'?'👊 パンチが来る！':'🦵 キックが来る！';$('enemy').classList.add('atk');se(attack=='punch'?180:120,.2);
  const tick=()=>{const left=deadline-performance.now();$('timerfill').style.width=Math.max(0,left/win*100)+'%';if(left<=0){miss('おそい！');return}raf=requestAnimationFrame(tick)};tick()}
 function miss(t){cancelAnimationFrame(raf);combo=0;php-=8+ei*2;$('msg').textContent='💥 '+t+' -'+(8+ei*2);$('hero').classList.add('hit');se(90,.3);setTimeout(()=>{$('hero').classList.remove('hit');$('enemy').classList.remove('atk')},300);draw();check()}
