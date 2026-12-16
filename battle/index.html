@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HOPzダンジョン！連打バトル</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0a0a18;color:#fff;font-family:sans-serif}
+#app{max-width:480px;margin:0 auto;padding:8px}
+.win{background:#000;border:3px solid #fff;border-radius:12px;padding:12px}
+h1{font-size:25px;text-align:center;margin:4px 0;color:#ffe28a}
+.sub{text-align:center;font-size:12px;color:#ccc}
+label{display:block;margin-top:10px;font-size:13px}
+input{width:100%;padding:10px;font-size:16px;border-radius:8px;border:2px solid #888;background:#111;color:#fff}
+.heroes{display:flex;gap:6px;margin-top:6px}
+.hero{flex:1;border:3px solid #555;border-radius:10px;text-align:center;padding:6px 2px;font-size:12px;cursor:pointer;color:#ccc}
+.hero.sel{border-color:#ffd24d;color:#ffe28a}
+.hero img{width:100%;height:56px;object-fit:contain;image-rendering:pixelated}
+button{width:100%;padding:13px;font-size:17px;border-radius:10px;border:3px solid #fff;background:#1a3a8a;color:#fff;cursor:pointer;margin-top:12px}
+#field{position:relative;height:230px;border:3px solid #fff;border-radius:12px;overflow:hidden;background:#222}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#heroImg{position:absolute;left:8%;bottom:22px;width:104px;height:122px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 4px rgba(0,0,0,.6));transition:transform .08s}
+#monImg{position:absolute;right:8%;bottom:26px;width:132px;height:132px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 4px rgba(0,0,0,.6));transition:transform .08s}
+#monImg.hit{filter:brightness(3) drop-shadow(0 8px 4px rgba(0,0,0,.6))}
+#heroImg.hit{filter:brightness(2) sepia(1) hue-rotate(-40deg)}
+#slash{position:absolute;right:16%;bottom:70px;font-size:64px;color:#fff;opacity:0;pointer-events:none;text-shadow:0 0 12px #8cf}
+#dmg{position:absolute;right:18%;bottom:150px;font-size:26px;font-weight:bold;color:#ffe28a;opacity:0;text-shadow:2px 2px #000}
+.bar{height:14px;background:#333;border:2px solid #fff;border-radius:8px;overflow:hidden;margin:4px 0 8px}
+.fill{height:100%;background:#e33;transition:width .15s}
+#heroFill{background:#3c5}
+.row{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}
+#msg{min-height:44px;font-size:14px;line-height:1.5;margin-top:8px}
+#atk{background:#a11;font-size:24px;padding:18px}
+#heal{background:#175}
+.hidden{display:none}
+#timer{font-size:20px;color:#ffe28a}
+</style></head><body><div id="app">
+<div class="win" id="startScr">
+<h1>HOPzダンジョン！<br>連打バトル</h1>
+<div class="sub">★ 敵10体を倒すタイムを競え ★</div>
+<p style="font-size:13px;line-height:1.6">攻撃ボタンを連打して敵10体を全部倒そう！<br>敵も反撃してくる。回復薬は3回まで。<br>順位はクリアタイムが短い順やで。</p>
+<label>▶ ゆうしゃの なまえ</label>
+<input id="name" maxlength="24" placeholder="なまえを入力">
+<label>▶ ゆうしゃを えらんでね</label>
+<div class="heroes" id="heroes"></div>
+<button id="startBtn">▶ バトル開始</button>
+<div id="err" style="color:#f88;font-size:13px;margin-top:6px"></div>
+</div>
+<div class="win hidden" id="gameScr">
+<div class="row"><span id="floor"></span><span id="timer">0.0秒</span></div>
+<div id="field"><img id="bg" src="../bg.webp"><img id="heroImg"><img id="monImg"><div id="slash">╱</div><div id="dmg"></div></div>
+<div class="row"><span id="monName"></span><span id="monHpTxt"></span></div>
+<div class="bar"><div class="fill" id="monFill"></div></div>
+<div class="row"><span id="heroName"></span><span id="heroHpTxt"></span></div>
+<div class="bar"><div class="fill" id="heroFill"></div></div>
+<div id="msg"></div>
+<button id="atk">⚔ こうげき！</button>
+<button id="heal">🧪 回復薬（のこり3）</button>
+</div>
+<div class="win hidden" id="resultScr">
+<h1 id="resTitle"></h1>
+<p id="resTxt" style="text-align:center;line-height:1.8"></p>
+</div>
+</div>
+<script>
+const GAS="https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec";
+const MON=[["両替スライム",60,4],["車掌タイガー",90,5],["炎の子竜",120,6],["時の飛竜",150,7],["バスの鬼",190,8],["獣王キメラ",240,9],["収穫の魔王",300,10],["緑の三頭竜",370,12],["魚屋の死神騎士",450,14],["槍の魔王",600,16]];
+const HEROES=["けんし","まほうつかい","そうりょ","ぶとうか"];
+let hero=1,idx=0,monHp=0,monMax=0,heroHp=100,potions=3,t0=0,timerInt=null,enemyInt=null,done=false,player="";
+const $=id=>document.getElementById(id);
+HEROES.forEach((n,i)=>{const d=document.createElement("div");d.className="hero"+(i==0?" sel":"");
+ d.innerHTML=`<img src="../sprites/hero${i+1}.png">${n}`;
+ d.onclick=()=>{hero=i+1;document.querySelectorAll(".hero").forEach((e,j)=>e.classList.toggle("sel",j==i))};
+ $("heroes").appendChild(d);});
+function fmt(ms){return (ms/1000).toFixed(1)+"秒"}
+function showMon(){const m=MON[idx];monMax=monHp=m[1];
+ $("floor").textContent=`第${idx+1}戦 / 全10戦`;
+ $("monName").textContent=m[0];
+ $("monImg").src=`../sprites/mon${idx+1}.png`;
+ $("msg").textContent=m[0]+"が あらわれた！連打で倒せ！";update();}
+function update(){$("monFill").style.width=Math.max(0,monHp/monMax*100)+"%";
+ $("monHpTxt").textContent=`HP ${Math.max(0,monHp)} / ${monMax}`;
+ $("heroFill").style.width=Math.max(0,heroHp)+"%";
+ $("heroHpTxt").textContent=`HP ${Math.max(0,heroHp)} / 100`;
+ $("heal").textContent=`🧪 回復薬（のこり${potions}）`;}
+function finish(clear){if(done)return;done=true;clearInterval(timerInt);clearInterval(enemyInt);
+ const ms=Date.now()-t0;
+ $("gameScr").classList.add("hidden");$("resultScr").classList.remove("hidden");
+ $("resTitle").textContent=clear?"🎉 全10体撃破！ 🎉":"💀 やられてしまった…";
+ $("resTxt").innerHTML=`${player} の記録<br>倒した敵：${clear?10:idx}体<br>タイム：<b style="font-size:24px;color:#ffe28a">${fmt(ms)}</b>`;
+ try{fetch(GAS,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({
+  name:player,score:clear?10:idx,clearTime:fmt(ms),status:clear?"連打バトル クリア":"連打バトル ゲームオーバー",
+  answers:[{question:1,q:1,selected:"連打バトル",answer:"連打バトル",correct:clear,isCorrect:clear}]})});}catch(e){}}
+$("startBtn").onclick=()=>{player=$("name").value.trim();
+ if(!player){$("err").textContent="⚠️ なまえを入力してね";return;}
+ $("startScr").classList.add("hidden");$("gameScr").classList.remove("hidden");
+ $("heroImg").src=`../sprites/hero${hero}.png`;
+ $("heroName").textContent=player+"（"+HEROES[hero-1]+"）";
+ t0=Date.now();
+ timerInt=setInterval(()=>$("timer").textContent=fmt(Date.now()-t0),100);
+ enemyInt=setInterval(()=>{if(done)return;const m=MON[idx];
+   heroHp-=m[2];$("heroImg").classList.add("hit");
+   setTimeout(()=>$("heroImg").classList.remove("hit"),150);
+   $("msg").textContent=m[0]+"の反撃！ "+m[2]+"ダメージ！";update();
+   if(heroHp<=0)finish(false);},2200);
+ showMon();};
+$("atk").addEventListener("pointerdown",e=>{e.preventDefault();if(done)return;
+ let d=8+Math.floor(Math.random()*7);const crit=Math.random()<0.1;if(crit)d*=3;
+ monHp-=d;
+ $("heroImg").style.transform="translateX(26px)";
+ $("monImg").classList.add("hit");
+ $("slash").style.opacity=1;$("dmg").style.opacity=1;
+ $("dmg").textContent=(crit?"会心！":"")+d;
+ setTimeout(()=>{$("heroImg").style.transform="";$("monImg").classList.remove("hit");
+   $("slash").style.opacity=0;$("dmg").style.opacity=0;},110);
+ if(monHp<=0){idx++;if(idx>=10){update();finish(true);return;}
+   $("msg").textContent=MON[idx-1][0]+"を倒した！";setTimeout(showMon,350);}
+ update();});
+$("heal").onclick=()=>{if(done||potions<=0||heroHp>=100)return;potions--;heroHp=Math.min(100,heroHp+35);
+ $("msg").textContent="回復薬を使った！HPが回復した！";update();};
+</script></body></html>
