@@ -908,9 +908,9 @@ const QUESTIONS_ID = [
         document.querySelector(".title-sub").textContent=d.sub;
         document.querySelectorAll(".rules-list li").forEach((li,i)=>{ if(d.rules[i]) li.textContent=d.rules[i]; });
         const labels=document.querySelectorAll(".fc-label");
-        if(labels[0]) labels[0].textContent=d.hero;
-        if(labels[1]) labels[1].textContent=d.name;
-        document.querySelectorAll(".hero-opt").forEach((el,i)=>{ el.childNodes[1].textContent=d.heroes[i]; });
+        if(labels[1]) labels[1].textContent=d.hero;
+        if(labels[2]) labels[2].textContent=d.name;
+        document.querySelectorAll("#hero-select .hero-opt").forEach((el,i)=>{ el.lastChild.textContent=d.heroes[i]; });
         inputName.placeholder=d.ph;
         document.querySelector(".checkbox-row span").textContent=d.agree;
         btnStart.textContent=d.start;
@@ -1355,10 +1355,10 @@ const QUESTIONS_ID = [
       let selectedHero = parseInt(localStorage.getItem("hopz_hero") || "1", 10);
       if (!(selectedHero >= 1 && selectedHero <= 4)) selectedHero = 1;
       function applyHero(){
-        document.querySelectorAll(".hero-opt").forEach(el=>el.classList.toggle("sel", parseInt(el.dataset.hero,10)===selectedHero));
+        document.querySelectorAll("#hero-select .hero-opt").forEach(el=>el.classList.toggle("sel", parseInt(el.dataset.hero,10)===selectedHero));
         elHero.innerHTML = `<img src="sprites/hero${selectedHero}.png" alt="">`;
       }
-      document.querySelectorAll(".hero-opt").forEach(el=>el.addEventListener("click",()=>{
+      document.querySelectorAll("#hero-select .hero-opt").forEach(el=>el.addEventListener("click",()=>{
         selectedHero = parseInt(el.dataset.hero,10);
         try{ localStorage.setItem("hopz_hero", String(selectedHero)); }catch(e){}
         applyHero();
