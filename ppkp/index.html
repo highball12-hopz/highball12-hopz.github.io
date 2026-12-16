@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>HOPz PPKPバトル</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center}
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#111;color:#fff;font-family:'DotGothic16',sans-serif;text-align:center}
 #wrap{max-width:480px;margin:0 auto;padding:10px;height:100dvh;display:flex;flex-direction:column}
 h1{font-size:22px;margin:4px;color:#ffd54a;text-shadow:2px 2px #c62828}
 #field{position:relative;flex:1;background:radial-gradient(circle at 50% 20%,#ffe082,transparent 40%),linear-gradient(#1a237e 0 45%,#4a148c 45% 58%,#3e2723 58%);box-shadow:inset 0 0 60px #000;border:4px solid #ffd54a;border-radius:12px;overflow:hidden;min-height:300px}
@@ -25,7 +25,7 @@ input{font-size:20px;padding:12px;width:90%;border-radius:10px;text-align:center
 </style></head><body><div id="wrap">
 <h1>🥊 HOPz PPKPバトル 🦵</h1>
 <div id="setup">
-<p>敵の攻撃に合わせて同じボタンを押せ！<br>👊パンチにはパンチ、🦵キックにはキック！<br>⚠️ チャレンジは1人3回まで！</p>
+<p style="background:#000;border:3px solid #ffd54a;border-radius:12px;padding:14px;font-size:19px;line-height:1.7;color:#fff;text-shadow:2px 2px #c62828">敵の攻撃に合わせて同じボタンを押せ！<br>👊パンチにはパンチ、🦵キックにはキック！<br>⚠️ チャレンジは1人3回まで！</p>
 <input id="name" placeholder="なまえを入れてね" maxlength="24" autocomplete="off"><div id="cands"></div><div id="picked"></div>
 <div class="heroes" id="heroes"></div>
 <button id="start">スタート！</button>
