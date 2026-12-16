@@ -16,10 +16,10 @@ input{width:100%;padding:10px;font-size:16px;border-radius:8px;border:2px solid 
 .hero.sel{border-color:#ffd24d;color:#ffe28a}
 .hero img{width:100%;height:56px;object-fit:contain;image-rendering:pixelated}
 button{width:100%;padding:13px;font-size:17px;border-radius:10px;border:3px solid #fff;background:#1a3a8a;color:#fff;cursor:pointer;margin-top:12px}
-#field{position:relative;height:230px;border:3px solid #fff;border-radius:12px;overflow:hidden;background:#222}
+#field{position:relative;height:300px;border:3px solid #fff;border-radius:12px;overflow:hidden;background:#222}
 #bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#heroImg{position:absolute;left:8%;bottom:22px;width:104px;height:122px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 4px rgba(0,0,0,.6));transition:transform .08s}
-#monImg{position:absolute;right:8%;bottom:26px;width:132px;height:132px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 4px rgba(0,0,0,.6));transition:transform .08s}
+#heroImg{position:absolute;left:4%;bottom:18px;width:150px;height:210px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 4px rgba(0,0,0,.6));transition:transform .08s}
+#monImg{position:absolute;right:4%;bottom:18px;width:170px;height:210px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 4px rgba(0,0,0,.6));transition:transform .08s}
 #monImg.hit{filter:brightness(3) drop-shadow(0 8px 4px rgba(0,0,0,.6))}
 #heroImg.hit{filter:brightness(2) sepia(1) hue-rotate(-40deg)}
 #slash{position:absolute;right:16%;bottom:70px;font-size:64px;color:#fff;opacity:0;pointer-events:none;text-shadow:0 0 12px #8cf}
@@ -37,7 +37,7 @@ button{width:100%;padding:13px;font-size:17px;border-radius:10px;border:3px soli
 <div class="win" id="startScr">
 <h1>HOPzダンジョン！<br>連打バトル</h1>
 <div class="sub">★ 敵10体を倒すタイムを競え ★</div>
-<p style="font-size:13px;line-height:1.6">攻撃ボタンを連打して敵10体を全部倒そう！<br>敵も反撃してくる。回復薬は3回まで。<br>順位はクリアタイムが短い順やで。</p>
+<p style="font-size:13px;line-height:1.6">攻撃ボタンを連打して敵10体を全部倒そう！<br>敵も反撃してくる。回復薬は2回まで。敵はガードもする。<br>順位はクリアタイムが短い順やで。</p>
 <label>▶ ゆうしゃの なまえ</label>
 <input id="name" maxlength="24" placeholder="なまえを入力">
 <label>▶ ゆうしゃを えらんでね</label>
@@ -54,7 +54,7 @@ button{width:100%;padding:13px;font-size:17px;border-radius:10px;border:3px soli
 <div class="bar"><div class="fill" id="heroFill"></div></div>
 <div id="msg"></div>
 <button id="atk">⚔ こうげき！</button>
-<button id="heal">🧪 回復薬（のこり3）</button>
+<button id="heal">🧪 回復薬（のこり2）</button>
 </div>
 <div class="win hidden" id="resultScr">
 <h1 id="resTitle"></h1>
@@ -63,19 +63,19 @@ button{width:100%;padding:13px;font-size:17px;border-radius:10px;border:3px soli
 </div>
 <script>
 const GAS="https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec";
-const MON=[["両替スライム",60,4],["車掌タイガー",90,5],["炎の子竜",120,6],["時の飛竜",150,7],["バスの鬼",190,8],["獣王キメラ",240,9],["収穫の魔王",300,10],["緑の三頭竜",370,12],["魚屋の死神騎士",450,14],["槍の魔王",600,16]];
-const HEROES=["けんし","まほうつかい","そうりょ","ぶとうか"];
-let hero=1,idx=0,monHp=0,monMax=0,heroHp=100,potions=3,t0=0,timerInt=null,enemyInt=null,done=false,player="";
+const MON=[["両替スライム",180,6],["車掌タイガー",260,7],["炎の子竜",340,8],["時の飛竜",430,9],["バスの鬼",540,10],["獣王キメラ",680,11],["収穫の魔王",840,13],["緑の三頭竜",1020,15],["魚屋の死神騎士",1240,17],["槍の魔王",1600,20]];
+const HEROES=["空手家","女格闘家","力士","ルチャドール"];
+let hero=1,idx=0,monHp=0,monMax=0,heroHp=100,potions=2,t0=0,timerInt=null,enemyInt=null,done=false,player="";
 const $=id=>document.getElementById(id);
 HEROES.forEach((n,i)=>{const d=document.createElement("div");d.className="hero"+(i==0?" sel":"");
- d.innerHTML=`<img src="../sprites/hero${i+1}.png">${n}`;
+ d.innerHTML=`<img src="../sprites/fhero${i+1}.png">${n}`;
  d.onclick=()=>{hero=i+1;document.querySelectorAll(".hero").forEach((e,j)=>e.classList.toggle("sel",j==i))};
  $("heroes").appendChild(d);});
 function fmt(ms){return (ms/1000).toFixed(1)+"秒"}
 function showMon(){const m=MON[idx];monMax=monHp=m[1];
  $("floor").textContent=`第${idx+1}戦 / 全10戦`;
  $("monName").textContent=m[0];
- $("monImg").src=`../sprites/mon${idx+1}.png`;
+ $("monImg").src=`../sprites/fmon${idx+1}.png`;
  $("msg").textContent=m[0]+"が あらわれた！連打で倒せ！";update();}
 function update(){$("monFill").style.width=Math.max(0,monHp/monMax*100)+"%";
  $("monHpTxt").textContent=`HP ${Math.max(0,monHp)} / ${monMax}`;
@@ -93,7 +93,7 @@ function finish(clear){if(done)return;done=true;clearInterval(timerInt);clearInt
 $("startBtn").onclick=()=>{player=$("name").value.trim();
  if(!player){$("err").textContent="⚠️ なまえを入力してね";return;}
  $("startScr").classList.add("hidden");$("gameScr").classList.remove("hidden");
- $("heroImg").src=`../sprites/hero${hero}.png`;
+ $("heroImg").src=`../sprites/fhero${hero}.png`;
  $("heroName").textContent=player+"（"+HEROES[hero-1]+"）";
  t0=Date.now();
  timerInt=setInterval(()=>$("timer").textContent=fmt(Date.now()-t0),100);
@@ -101,10 +101,10 @@ $("startBtn").onclick=()=>{player=$("name").value.trim();
    heroHp-=m[2];$("heroImg").classList.add("hit");
    setTimeout(()=>$("heroImg").classList.remove("hit"),150);
    $("msg").textContent=m[0]+"の反撃！ "+m[2]+"ダメージ！";update();
-   if(heroHp<=0)finish(false);},2200);
+   if(heroHp<=0)finish(false);},1400);
  showMon();};
 $("atk").addEventListener("pointerdown",e=>{e.preventDefault();if(done)return;
- let d=8+Math.floor(Math.random()*7);const crit=Math.random()<0.1;if(crit)d*=3;
+ let d=6+Math.floor(Math.random()*6); if(Math.random()<0.25){d=Math.max(1,Math.floor(d/3)); $("msg").textContent="ガードされた！";}const crit=Math.random()<0.1;if(crit)d*=3;
  monHp-=d;
  $("heroImg").style.transform="translateX(26px)";
  $("monImg").classList.add("hit");
@@ -115,6 +115,6 @@ $("atk").addEventListener("pointerdown",e=>{e.preventDefault();if(done)return;
  if(monHp<=0){idx++;if(idx>=10){update();finish(true);return;}
    $("msg").textContent=MON[idx-1][0]+"を倒した！";setTimeout(showMon,350);}
  update();});
-$("heal").onclick=()=>{if(done||potions<=0||heroHp>=100)return;potions--;heroHp=Math.min(100,heroHp+35);
+$("heal").onclick=()=>{if(done||potions<=0||heroHp>=100)return;potions--;heroHp=Math.min(100,heroHp+25);
  $("msg").textContent="回復薬を使った！HPが回復した！";update();};
 </script></body></html>
