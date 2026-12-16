@@ -81,7 +81,7 @@ $('name').addEventListener('input',()=>{const q=$('name').value.trim().toLowerCa
  d.innerHTML='<img src="'+m.i+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><b>'+m.n+'</b>';
  d.onclick=()=>{$('name').value=m.n;pickedIcon=m.i;c.innerHTML='';$('picked').innerHTML='<img src="'+m.i+'" style="width:64px;height:64px;border-radius:50%;border:3px solid #ffd54a"> '+m.n};c.appendChild(d)})});
 $('start').onclick=()=>{if(!$('name').value.trim()){alert('なまえを入れてね');return}
- const key='ppkp_tries_v4_'+$('name').value.trim();const tries=+(localStorage.getItem(key)||0);
+ const key='ppkp_tries_v5_'+$('name').value.trim();const tries=+(localStorage.getItem(key)||0);
  if(tries>=3){alert('チャレンジは3回までやで！');return}
  window._tryKey=key;window._tries=tries;$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('hero').src='sprites/hero'+heroSel+'.png';playing=true;ei=-1;startT=performance.now();bgm();nextEnemy()};
 </script></body></html>
