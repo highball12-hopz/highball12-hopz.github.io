@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HOPzホームランダービー</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#060b1e;color:#fff;font-family:'DotGothic16',sans-serif}
+#app{max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;position:relative;background:linear-gradient(#0a1230 0 34%,#12351f 34% 100%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(0,0,0,.55);z-index:5}
+h1{font-size:20px;margin:0;color:#ffe45e;text-shadow:2px 2px #c0392b;letter-spacing:1px}
+#sound{background:#222;color:#fff;border:2px solid #ffe45e;border-radius:8px;font-family:inherit;padding:3px 8px}
+#board{display:flex;gap:6px;padding:6px 8px;background:rgba(0,0,0,.45);z-index:5;font-size:15px}
+.cell{flex:1;text-align:center;background:#101a3a;border:2px solid #3d5a99;border-radius:8px;padding:3px 0}
+.cell b{color:#ffe45e;font-size:20px}
+#field{flex:1;position:relative;overflow:hidden;min-height:0}
+#stands{position:absolute;inset:0 0 62% 0;background:radial-gradient(circle at 8% 30%,#fff8 1px,transparent 2px),radial-gradient(circle at 30% 60%,#fc08 1px,transparent 2px),radial-gradient(circle at 55% 25%,#fff8 1px,transparent 2px),radial-gradient(circle at 78% 55%,#6cf8 1px,transparent 2px),radial-gradient(circle at 93% 30%,#fff8 1px,transparent 2px);background-size:37px 29px,43px 31px,31px 37px,47px 29px,39px 33px;background-color:#16224d}
+.light{position:absolute;top:4%;width:52px;height:26px;background:#fffbe0;border-radius:4px;box-shadow:0 0 34px 14px #fff7ae88}
+#fence{position:absolute;left:0;right:0;top:33%;height:26px;background:repeating-linear-gradient(90deg,#14532d 0 26px,#166534 26px 52px);border-top:4px solid #ffe45e;color:#fff;text-align:center;font-size:14px;line-height:22px;text-shadow:1px 1px #000}
+#grass{position:absolute;left:-20%;right:-20%;bottom:-12%;height:66%;background:repeating-linear-gradient(90deg,#17652f 0 44px,#1d7a38 44px 88px);border-radius:50% 50% 0 0}
+#dirt{position:absolute;left:50%;bottom:2%;width:230px;height:120px;transform:translateX(-50%);background:#9a6535;border-radius:50%}
+#mound{position:absolute;left:50%;top:42%;width:110px;height:34px;transform:translateX(-50%);background:#a06a38;border-radius:50%}
+#pitcher{position:absolute;left:50%;top:29%;transform:translateX(-50%);font-size:52px;filter:drop-shadow(2px 3px #0008)}
+#batter{position:absolute;left:7%;bottom:9%;font-size:76px;transform:scaleX(-1);filter:drop-shadow(3px 4px #0008);transition:transform .12s}
+#batter.swing{transform:scaleX(-1) rotate(-24deg)}
+#zone{position:absolute;left:39%;top:55%;width:22%;height:29%;border:3px dashed #ffe45e;border-radius:6px;background:#ffffff10;box-shadow:0 0 12px #ffe45e66}
+#zone span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffe45e;font-size:13px;text-shadow:1px 1px #000}
+#ball{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ddd 60%,#999);border:1px solid #c0392b;display:none;z-index:4;box-shadow:0 2px 5px #0009}
+#ball:after{content:'';position:absolute;inset:2px;border-left:2px dashed #c0392b;border-right:2px dashed #c0392b;border-radius:50%}
+#fly{position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid #c0392b;display:none;z-index:4;box-shadow:0 0 14px #fff}
+#msg{position:absolute;left:50%;top:7%;transform:translateX(-50%);z-index:6;background:#000c;border:3px solid #ffe45e;border-radius:12px;padding:6px 14px;font-size:26px;color:#ffe45e;white-space:nowrap;display:none;text-shadow:2px 2px #c0392b}
+#dist{position:absolute;left:50%;top:calc(7% + 58px);transform:translateX(-50%);z-index:6;font-size:34px;color:#fff;background:#c0392bcc;padding:2px 16px;border-radius:12px;white-space:nowrap;display:none;text-shadow:2px 2px #000}
+#sub{position:absolute;left:50%;top:calc(7% + 116px);transform:translateX(-50%);z-index:6;font-size:15px;background:#000a;padding:2px 10px;border-radius:8px;white-space:nowrap;display:none}
+#controls{padding:8px 12px 12px;background:rgba(0,0,0,.6);z-index:5}
+#swing{width:100%;height:72px;font-size:32px;font-family:inherit;color:#fff;background:linear-gradient(#ff6b35,#d63031);border:4px solid #ffe45e;border-radius:16px;box-shadow:0 6px 0 #7a1f1f}
+#swing:disabled{filter:grayscale(.7);opacity:.55}
+.hint{text-align:center;font-size:13px;color:#cfe3ff;margin-top:5px}
+.overlay{position:absolute;inset:0;z-index:10;background:#060b1ee8;display:flex;align-items:center;justify-content:center;padding:14px}
+.panel{width:100%;max-height:100%;overflow:auto;background:#101a3a;border:4px solid #ffe45e;border-radius:18px;padding:16px;text-align:center;box-shadow:0 0 30px #000}
+.panel h2{margin:0 0 8px;color:#ffe45e;font-size:29px;text-shadow:2px 2px #c0392b}
+.rules{text-align:left;background:#0008;border:2px solid #3d5a99;border-radius:12px;padding:10px 14px;line-height:1.55;font-size:15px}
+#name{width:100%;font-size:20px;font-family:inherit;padding:10px;border-radius:10px;border:3px solid #3d5a99;margin-top:12px;text-align:center}
+#cands{display:flex;flex-direction:column;gap:5px;margin-top:7px}
+.cand{display:flex;align-items:center;gap:10px;background:#1b2a57;color:#fff;border:2px solid #3d5a99;border-radius:10px;padding:5px 10px;font-family:inherit;font-size:17px;cursor:pointer;text-align:left}
+.cand img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.big{width:100%;height:60px;margin-top:13px;font-size:26px;font-family:inherit;color:#fff;background:linear-gradient(#ff6b35,#d63031);border:4px solid #ffe45e;border-radius:14px;cursor:pointer}
+#err{color:#ff8a8a;min-height:20px;margin-top:6px}
+#result{display:none}
+#rank{font-size:74px;color:#ffe45e;text-shadow:4px 4px #c0392b;line-height:1}
+.stats{font-size:22px;line-height:1.7}
+#who{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px}
+#who img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+@media(max-height:640px){h1{font-size:17px}#pitcher{font-size:40px}#batter{font-size:56px}#swing{height:58px;font-size:26px}.panel h2{font-size:23px}.rules{font-size:13px;line-height:1.4}}
+</style></head><body>
+<div id="app">
+<header><h1>⚾ HOPzホームランダービー</h1><button id="sound">♪ ON</button></header>
+<div id="board">
+<div class="cell">ホームラン<br><b id="hrs">0</b> 本</div>
+<div class="cell">残り<br><b id="left">10</b> 球</div>
+<div class="cell">最長飛距離<br><b id="best">0</b> m</div>
+</div>
+<div id="field">
+<div id="stands"></div><div class="light" style="left:5%"></div><div class="light" style="right:5%"></div>
+<div id="fence">120m</div><div id="grass"></div><div id="mound"></div><div id="dirt"></div>
+<div id="pitcher">🧢</div><div id="batter">🏏</div>
+<div id="zone"><span>ここに来たら打て！</span></div>
+<div id="ball"></div><div id="fly"></div><div id="msg"></div><div id="dist"></div><div id="sub"></div>
+</div>
+<div id="controls"><button id="swing" disabled>スイング！</button><div class="hint">画面のどこをタップしてもスイング！（スペースキーでもOK）</div></div>
+
+<div class="overlay" id="start"><div class="panel">
+<h2>⚾ ホームランダービー</h2>
+<div class="rules">
+・<b>10球</b>でホームランの本数を競うで！<br>
+・投球が枠に来た瞬間に、画面をタップ<br>
+・タイミングが合うほど飛距離が伸びる<br>
+・120mを超えたらホームラン！<br>
+・球種は4つ。速さと曲がりが変わる<br>
+・最初は<b>練習球1球</b>（10球に入らへん）<br>
+・チャレンジは名前ごとに<b>3回まで</b>
+</div>
+<input id="name" placeholder="名前を入れてな" maxlength="20" autocomplete="off">
+<div id="cands"></div><div id="err"></div>
+<button class="big" id="go">ダービー開始！</button>
+</div></div>
+
+<div class="overlay" id="result"><div class="panel">
+<h2>結果発表！</h2><div id="who"></div><div id="rank">S</div>
+<div class="stats" id="stats"></div>
+<button class="big" id="again">もう一度</button>
+<div class="hint" id="triesLeft"></div>
+</div></div>
+</div>
+<script src="../ppkp/members.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const GAS='https://script.google.com/macros/s/AKfycbzlbDpoAzcrLqvaX1_Tz0HIuo9M-jxQsx3fMZEmYtIQw9P0kuP4kNwirPKYgp_ggntv/exec';
+const TOTAL=10;
+let player='',icon='',hrs=0,longHits=0,best=0,thrown=0;
+let pitch=null,raf=0,startTime=0,practice=false,playing=false,sent=false,soundOn=true,audio=null,bgmTimer=0,noteI=0;
+const TYPES=[
+ {name:'ストレート',dur:[880,1020],bend:0},
+ {name:'スライダー',dur:[1000,1150],bend:34,late:true},
+ {name:'カーブ',dur:[1180,1350],bend:-46},
+ {name:'チェンジアップ',dur:[1320,1500],bend:10,drop:true}];
+function board(){$('hrs').textContent=hrs;$('left').textContent=Math.max(0,TOTAL-thrown);$('best').textContent=best;}
+function showMsg(t,dist,sub){$('msg').textContent=t;$('msg').style.display='block';
+ if(dist){$('dist').textContent=dist;$('dist').style.display='block';}else $('dist').style.display='none';
+ if(sub){$('sub').textContent=sub;$('sub').style.display='block';}else $('sub').style.display='none';}
+function hideMsg(){$('msg').style.display='none';$('dist').style.display='none';$('sub').style.display='none';}
+function ac(){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio;}
+function tone(f,d,type,vol,when){if(!soundOn)return;try{const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(when||0);o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d);}catch(e){}}
+function se(kind){if(kind==='hit'){tone(180,.12,'triangle',.14);tone(720,.18,'square',.06,.02);}else if(kind==='hr'){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.24,'square',.07,i*.11));}else if(kind==='miss'){tone(900,.08,'sine',.05);tone(220,.2,'sawtooth',.05,.08);}else tone(440,.1,'square',.05);}
+function bgm(){clearInterval(bgmTimer);if(!soundOn)return;const notes=[262,330,392,330,294,370,440,370];bgmTimer=setInterval(()=>{if(playing)tone(notes[noteI++%notes.length],.24,'triangle',.022);},300);}
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♪ ON':'♪ OFF';bgm();};
+function norm(s){return(s||'').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));}
+$('name').addEventListener('input',()=>{
+ const q=norm($('name').value.trim());const box=$('cands');box.innerHTML='';icon='';
+ if(!q||!window.MEMBERS)return;
+ MEMBERS.filter(m=>norm(m.n).includes(q)||norm(m.a).includes(q)).slice(0,6).forEach(m=>{
+  const b=document.createElement('button');b.className='cand';
+  const img=document.createElement('img');img.src=m.i;img.alt='';
+  const sp=document.createElement('span');sp.textContent=m.n;
+  b.append(img,sp);b.onclick=()=>{$('name').value=m.n;icon=m.i;box.innerHTML='';};
+  box.appendChild(b);});
+});
+function tries(){return parseInt(localStorage.getItem('baseball_tries_v1_'+player)||'0',10);}
+function startGame(){
+ player=$('name').value.trim();
+ if(!player){$('err').textContent='名前を入れてな';return;}
+ if(tries()>=3){$('err').textContent='この名前はもう3回遊んだで';return;}
+ localStorage.setItem('baseball_tries_v1_'+player,String(tries()+1));
+ hrs=longHits=best=thrown=0;sent=false;playing=true;practice=true;
+ $('start').style.display='none';$('result').style.display='none';board();bgm();
+ showMsg('練習球！',null,'10球に入らへん。タイミングを覚えてな');
+ setTimeout(()=>{hideMsg();throwPitch();},1300);
+}
+$('go').onclick=startGame;
+$('again').onclick=()=>{$('result').style.display='none';$('start').style.display='flex';};
+function throwPitch(){
+ if(!playing)return;
+ const type=practice?{name:'練習球',dur:[1350,1350],bend:0}:TYPES[Math.floor(Math.random()*TYPES.length)];
+ const tx=42+Math.random()*16,ty=59+Math.random()*21;
+ pitch={type,tx,ty,dur:type.dur[0]+Math.random()*(type.dur[1]-type.dur[0]),t0:performance.now(),done:false};
+ $('swing').disabled=false;
+ const ball=$('ball');ball.style.display='block';
+ cancelAnimationFrame(raf);
+ const step=now=>{
+  if(!pitch||pitch.done)return;
+  const p=(now-pitch.t0)/pitch.dur;
+  if(p>=1.25){missPitch('見逃し…');return;}
+  const e=Math.min(p,1),grow=e*e;
+  let x=50+(pitch.tx-50)*grow,y=41+(pitch.ty-41)*grow;
+  const bend=pitch.type.late?Math.pow(e,3):Math.sin(e*Math.PI);
+  x+=pitch.type.bend*bend*grow/10;
+  if(pitch.type.drop)y+=7*Math.pow(e,3);
+  const size=12+grow*40;
+  ball.style.width=ball.style.height=size+'px';
+  ball.style.left='calc('+x+'% - '+(size/2)+'px)';
+  ball.style.top='calc('+y+'% - '+(size/2)+'px)';
+  raf=requestAnimationFrame(step);
+ };
+ raf=requestAnimationFrame(step);
+}
+function endPitch(){if(pitch)pitch.done=true;cancelAnimationFrame(raf);$('ball').style.display='none';$('swing').disabled=true;}
+function flyBall(dist){
+ const f=$('fly');f.style.display='block';
+ const dir=(Math.random()*36-18),t0=performance.now(),dur=900;
+ const step=now=>{const p=Math.min(1,(now-t0)/dur);
+  const x=50+dir*p,y=72-42*p-Math.sin(p*Math.PI)*16;
+  const size=Math.max(5,20-15*p);
+  f.style.width=f.style.height=size+'px';
+  f.style.left='calc('+x+'% - '+(size/2)+'px)';f.style.top='calc('+y+'% - '+(size/2)+'px)';
+  if(p<1)requestAnimationFrame(step);else f.style.display='none';};
+ requestAnimationFrame(step);
+}
+function next(delay){board();setTimeout(()=>{hideMsg();if(thrown>=TOTAL)finish();else throwPitch();},delay||1700);}
+function afterPitch(){if(practice){practice=false;startTime=performance.now();}else thrown++;}
+function missPitch(label){
+ if(!pitch||pitch.done)return;
+ const wasPractice=practice;
+ endPitch();se('miss');afterPitch();
+ showMsg(label,null,wasPractice?'本番いくで！':'残り'+Math.max(0,TOTAL-thrown)+'球');
+ next(1400);
+}
+function judgeSwing(){
+ if(!pitch||pitch.done)return;
+ const diff=performance.now()-(pitch.t0+pitch.dur);
+ const ad=Math.abs(diff);
+ const centerDist=Math.hypot(pitch.tx-50,pitch.ty-69.5);
+ const quality=ad+Math.max(0,centerDist-11)*6;
+ const typeName=pitch.type.name;
+ endPitch();
+ $('batter').classList.add('swing');setTimeout(()=>$('batter').classList.remove('swing'),180);
+ if(quality>210){se('miss');afterPitch();
+  showMsg('空振り…',null,(diff<0?'早すぎる！':'遅すぎる！')+(practice?'':' 残り'+Math.max(0,TOTAL-thrown)+'球'));
+  next(1400);return;}
+ let dist;
+ if(quality<=45)dist=Math.round(132+Math.random()*16-(quality/45)*6);
+ else if(quality<=90)dist=Math.round(121+Math.random()*11-(quality-45)/45*5);
+ else if(quality<=140)dist=Math.round(96+Math.random()*20);
+ else dist=Math.round(38+Math.random()*52);
+ const wasPractice=practice;afterPitch();
+ if(!wasPractice&&dist>best)best=dist;
+ flyBall(dist);
+ if(dist>=120){if(!wasPractice)hrs++;se('hr');
+  showMsg('ホームラン！！',dist+'m',(wasPractice?'練習球やけど本番もその調子！':typeName+'を完璧に捉えた！'));}
+ else if(dist>=95){if(!wasPractice)longHits++;se('hit');
+  showMsg('長打！あと少し',dist+'m','フェンス手前…惜しい！');}
+ else{se('hit');showMsg('凡打…',dist+'m',diff<0?'少し早い':'少し遅い');}
+ next(1900);
+}
+document.addEventListener('pointerdown',e=>{
+ if(!playing||!pitch||pitch.done)return;
+ if(e.target.closest('#sound')||e.target.closest('.overlay'))return;
+ e.preventDefault();judgeSwing();
+});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&playing){e.preventDefault();judgeSwing();}});
+function finish(){
+ playing=false;clearInterval(bgmTimer);
+ const sec=Math.max(1,Math.round((performance.now()-startTime)/1000));
+ const rank=hrs>=6?'S':hrs>=4?'A':hrs>=2?'B':'C';
+ $('who').innerHTML='';
+ if(icon){const img=document.createElement('img');img.src=icon;$('who').appendChild(img);}
+ const sp=document.createElement('span');sp.textContent=player;$('who').appendChild(sp);
+ $('rank').textContent=rank;
+ $('stats').innerHTML='ホームラン <b>'+hrs+'本</b>／10球<br>最長飛距離 '+best+'m<br>長打 '+longHits+'本／タイム '+sec+'秒';
+ $('triesLeft').textContent='この名前であと'+Math.max(0,3-tries())+'回遊べるで';
+ $('result').style.display='flex';
+ if(!sent){sent=true;
+  try{fetch(GAS,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:player,score:hrs+'本',time:sec,status:'ホームランダービー 終了',details:[{question:'ホームランダービー',answer:'最長'+best+'m 長打'+longHits,correct:false}]})});}catch(e){}
+ }
+}
+board();
+</script></body></html>
