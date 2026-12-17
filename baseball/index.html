@@ -122,9 +122,16 @@ function launch(){
   ballNo++;
   const p=(ballNo-1)/19,liner=(ballNo%5===4);
   const spread=88+p*148;
-  const lx=clamp(W/2+(Math.random()*2-1)*spread,45,W-45);
-  const ly=clamp(lerp(400,345,Math.random()*p)+Math.random()*lerp(110,235,p),335,600);
-  ball={lx:lx,ly:ly,t:0,T:lerp(2.2,1.4,p)*(liner?.57:1),liner:liner,arc:liner?36:lerp(150,205,Math.random()),trail:[],done:false,caught:false,bounce:0};
+  let lx=clamp(W/2+(Math.random()*2-1)*spread,45,W-45);
+  let ly=clamp(lerp(400,345,Math.random()*p)+Math.random()*lerp(110,235,p),335,600);
+  const T=lerp(2.2,1.4,p)*(liner?.57:1);
+  // Keep every ball physically reachable from where the fielder stands at launch
+  // (with reaction margin), so a liner never lands somewhere impossible to reach.
+  const maxDx=258*T*.82,maxDy=194*T*.82,dx=lx-player.x,dy=ly-player.y;
+  const over=Math.hypot(dx/maxDx,dy/maxDy);
+  if(over>1){lx=player.x+dx/over;ly=player.y+dy/over}
+  lx=clamp(lx,45,W-45);ly=clamp(ly,335,600);
+  ball={lx:lx,ly:ly,t:0,T:T,liner:liner,arc:liner?36:lerp(150,205,Math.random()),trail:[],done:false,caught:false,bounce:0};
   swingT=.45;seBat();
   if(liner)showBanner('ライナー！','#ff9f43');
   state='play';hud();
